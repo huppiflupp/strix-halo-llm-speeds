@@ -290,6 +290,53 @@ What the 245k re-measurement (2026-11-04, `other-machines/2026-11-04-245k.jsonl`
 * **MTP gave +49 %** on the 5080 in this pair of runs (171 → 256 tok/s), against +10 % on the x9 (another machine and day).
 * **A dense 24B model needs the whole card.** Devstral Small 2 24B (Q4_K_M, 13.3 GiB) generates 24.6 tok/s with a q8_0 KV cache at 32k context (layers spill to the CPU), 35 with a q4_0 KV cache, and **56 tok/s** once `--fit-target 200` keeps every layer on the GPU (15.4 of 16.3 GiB used). Single requests, so orders of magnitude only. At 48k context the KV cache no longer fits next to the weights.
 
+### Qwen3.8-27B NariQ on the RTX 5080 (245k, 2026-11-30)
+
+The first dense 27B model here that is both capable and reasonably fast on a 16 GB card. NariQ (nari-labs) is a
+trellis-coded 3.0 bpw quant: 10.1 GB for the weights, so the whole model plus a long KV cache fits on the RTX 5080.
+It only runs in the fork [nari-llama.cpp](https://github.com/nari-labs/nari-llama.cpp) (b12431-nariv0), built here
+with CUDA 12.9 for `sm_120a`. NariQ kernels need compute capability 8.0 or newer, so the RTX 2080 Ti on x9 is out.
+
+| Configuration | Generation tok/s | Prompt tok/s |
+|---|---:|---:|
+| fork as released, f16 KV cache, empty / 32k / 64k context | 65.1 / 55.5 / 49.0 | |
+| fork as released, q8_0 KV cache, empty / 32k / 64k / 120k context | 64.0 / 52.5 / 45.5 / 36.2 | 1,634 (pp2048) |
+| **+ own patch: q8_0 K/V in the MMA flash-attention kernel**, same depths | **63.8 / 58.1 / 52.5 / 46.3** | |
+| fork merged with upstream `aa631e0` (428 commits newer), q8_0 KV, empty context | 64.5 | 1,636 |
+
+`llama-bench`, `-fa 1`, tg32 at the given depth (`-ub 256` for the depth rows), three runs each.
+
+* **Context.** With `--fit-target 512` and one slot: 85k tokens with an f16 KV cache, 143k with q8_0, 243k with
+  q4_0 (needle found at 122k and 208k). The service runs 128k with q8_0 and the vision projector on the CPU,
+  15.1 of 16.3 GB in use. Leave `--fit` at its default 1024 MiB margin and it moves one layer to the CPU: 15 instead
+  of 62 tok/s.
+* **Long context was slow because of the attention kernel, not the card.** With a quantized KV cache llama.cpp
+  decodes in the vector kernel, where each of the six query heads that share a K/V head dequantizes the same q8_0
+  data: about 345 GB/s effective, compute bound. The patch lets the tensor-core kernel convert each K/V tile to FP16
+  once while loading it: about 740 GB/s, **+15 % at 64k, +28 % at 120k**, and q8_0 is now faster than an f16 cache
+  (49.0 tok/s at 64k). KL divergence against the vector kernel 0.000006, all 4,591 `FLASH_ATTN_EXT` backend tests pass.
+  A first version that loaded the rows one by one was slower than before (39.6 tok/s at 64k): with 64 KiB of shared
+  memory per block only one block fits on an SM, so every load waited in turn.
+* **The upstream merge brings no speed** for this model (+0.8 % at empty context, the rest within noise), since 76 %
+  of a decode step is the trellis GEMV, which runs at about 83 % of the card's bandwidth. It does bring server and
+  correctness fixes; perplexity is unchanged (7.1263 ± 0.108, wikitext-2, 100 chunks of 512).
+* **`-ub 512` is the right batch.** 1024 gives +0.3 % prompt speed for 1.7 GB more compute buffer, 2048 does not fit;
+  256 costs 9 % prompt speed and frees room for about 25k more tokens of context.
+
+**How good is it?** On the six-task coding duel with 55 hidden tests that was used for the coder models on Strix Halo
+(reasoning effort medium, temperature 1.0, two runs):
+
+| Model | Run 1 | Run 2 | Time for 6 tasks |
+|---|---:|---:|---|
+| Qwen3.8-Flash-Next (MoE coder, Strix Halo, ~90 GiB) | 55/55 | 55/55 | 614 s / 800 s |
+| **Qwen3.8-27B NariQ (RTX 5080, 10 GB)** | 46/55 | 53/55 | 819 s / 654 s |
+| GLM-5.3-Flash IQ2_XXS (Strix Halo) | 36/55 (high) | 46/55 (low) | |
+| Laguna S 2.1 (Strix Halo) | 46/55 | 26/55 | ~32 / ~47 min |
+
+Its misses were one regex group numbered wrong (which failed eight tests of one task) and one bug fix left
+incomplete; every other task was solved, including the INI parser that Laguna and GLM failed. Flash-Next stays the
+more reliable coder; NariQ is the best dense model so far, at the same wall-clock time on a single consumer card.
+
 ## How the numbers were measured
 
 | Code | Harness | Settings | Comparable with |
