@@ -139,6 +139,37 @@ after. For comparison, llama.cpp runs the same model at 1841 tok/s prompt and 63
 generation (97 with MTP). On the operation level the new kernel is 12.6x faster at M=256
 (see the colibri discussion #1590).
 
+**Inkling 2 Mini (Thinking Machines, 2026-12-03).** A 26B MoE with 3.4B active parameters and a looped trunk:
+layers 6–17 run three times per token, so about 5.4B parameters are computed per token. 20 of its 24 layers use
+sliding-window attention (1,024 tokens), which keeps the KV cache at about 32 KiB per token in f16: the full
+1M-token context would take 32 GiB (17 GiB with a q8_0 cache). It runs on llama.cpp master (32da68d), Vulkan.
+
+| Quant | Size | KL divergence vs NVFP4 | Same top token | Coding duel (2 runs) |
+|---|---:|---:|---:|---|
+| **NVFP4 (the original format)** | 17.6 GB | – | – | **53 + 51 = 104/110** |
+| Q8_0 | 27.8 GB | 0.0026 | 97.8 % | 43 + 34 = 77/110 |
+| Q4_K_M | 18.7 GB | 0.0060 | 96.8 % | 40 + 55 = 95/110 |
+
+KL divergence: `llama-perplexity` on wikitext-2, 60 chunks of 2048 tokens, NVFP4 perplexity 5.714. Both requants
+are close to the original, so the duel spread between them is mostly run-to-run noise, not the quant; Q8_0 lost
+its points in two reasoning loops on the same task. NVFP4 is the model as released (FP4 values with an FP8 scale per
+16), the ggml-org GGUF stores it bit for bit, and it is the smallest and the most accurate file at once. It took
+about 37 and 31 minutes for the six duel tasks, against 10–13 minutes for Qwen3.8-Flash-Next.
+
+Speculative decoding helps a lot, and all of it is in master:
+
+| Setting (server, temperature 0) | File rewrite | Text replace | New code |
+|---|---:|---:|---:|
+| no draft | 31.3 | 31.8 | 32.3 |
+| DSpark draft head (unsloth, 0.5 GB), `--spec-draft-n-max 2` | 48.4 | 36.4 | 39.5 |
+| `ngram-simple` 16/64 (prompt lookup) | 111.0 | 51.0 | 31.2 |
+| **`ngram-simple,draft-dspark`** | **129.3** | **62.6** | 37.8 |
+
+tok/s. With the recommended temperature 1.0 the DSpark head gives 35.3 instead of 31.2 tok/s (acceptance 53–70 %);
+a draft length of 3 is slower than 2. Our own lab patch that takes n-gram keys from the prompt only adds 1–3 %, and
+our prompt-phase attention patch was not ported: attention is 4 % of a 2,048-token prompt and 13 % at 16k depth.
+The larger cost is elementwise work (36 % of prompt processing) from the loop gates and the relative position bias.
+
 **gpt-oss-120b.** Generation sits at 85 % of the memory-bandwidth ceiling (62.9 tok/s). The
 EAGLE3 draft model makes it slower.
 
