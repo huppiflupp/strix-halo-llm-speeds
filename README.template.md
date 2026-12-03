@@ -149,6 +149,7 @@ sliding-window attention (1,024 tokens), which keeps the KV cache at about 32 Ki
 | **NVFP4 (the original format)** | 17.6 GB | – | – | **53 + 51 = 104/110** |
 | Q8_0 | 27.8 GB | 0.0026 | 97.8 % | 43 + 34 = 77/110 |
 | Q4_K_M | 18.7 GB | 0.0060 | 96.8 % | 40 + 55 = 95/110 |
+| UD-Q4_K_XL on Gufo 0.39.0 + DFlash2 (NVFP4 experts kept) | 17.6 GB | – | – | 52 + 53 = 105/110, 15 and 10.5 min per run (llama.cpp NVFP4: 31–37 min) |
 
 KL divergence: `llama-perplexity` on wikitext-2, 60 chunks of 2048 tokens, NVFP4 perplexity 5.714. For scale, the
 **same NVFP4 file and build with only a different batch size** (`-ub 256` instead of 512) also gives a KL divergence
