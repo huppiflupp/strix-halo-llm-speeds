@@ -150,9 +150,12 @@ sliding-window attention (1,024 tokens), which keeps the KV cache at about 32 Ki
 | Q8_0 | 27.8 GB | 0.0026 | 97.8 % | 43 + 34 = 77/110 |
 | Q4_K_M | 18.7 GB | 0.0060 | 96.8 % | 40 + 55 = 95/110 |
 
-KL divergence: `llama-perplexity` on wikitext-2, 60 chunks of 2048 tokens, NVFP4 perplexity 5.714. Both requants
-are close to the original, so the duel spread between them is mostly run-to-run noise, not the quant; Q8_0 lost
-its points in two reasoning loops on the same task. NVFP4 is the model as released (FP4 values with an FP8 scale per
+KL divergence: `llama-perplexity` on wikitext-2, 60 chunks of 2048 tokens, NVFP4 perplexity 5.714. For scale, the
+**same NVFP4 file and build with only a different batch size** (`-ub 256` instead of 512) also gives a KL divergence
+of 0.0025 and 97.9 % same top token, while a repeat with the same settings gives exactly 0. Any change in rounding
+order flips some of the 8-of-128 expert choices, and that spreads through the 48 layer passes. So Q8_0 cannot be told
+apart from the original, and Q4_K_M is about 2.4 times that floor. The duel spread between the quants is run-to-run
+noise, not the quant; Q8_0 lost its points in two reasoning loops on the same task. NVFP4 is the model as released (FP4 values with an FP8 scale per
 16), the ggml-org GGUF stores it bit for bit, and it is the smallest and the most accurate file at once. It took
 about 37 and 31 minutes for the six duel tasks, against 10–13 minutes for Qwen3.8-Flash-Next.
 
@@ -169,6 +172,10 @@ tok/s. With the recommended temperature 1.0 the DSpark head gives 35.3 instead o
 a draft length of 3 is slower than 2. Our own lab patch that takes n-gram keys from the prompt only adds 1–3 %, and
 our prompt-phase attention patch was not ported: attention is 4 % of a 2,048-token prompt and 13 % at 16k depth.
 The larger cost is elementwise work (36 % of prompt processing) from the loop gates and the relative position bias.
+We tried to cut that work in the graph (lab experiment E081: one stacked matmul for the loop gates, the clip and
+convolution scales folded into the attention scale and norm epsilon, copy-free depth mixing). Plain decoding gets 3 %
+faster (33.1 → 34.1 tok/s), but with `ngram-simple,draft-dspark` nothing is left: the 3-token verification batches
+are not faster, and the folds change rounding enough that the drafts hit less often. Not worth using.
 
 **gpt-oss-120b.** Generation sits at 85 % of the memory-bandwidth ceiling (62.9 tok/s). The
 EAGLE3 draft model makes it slower.
