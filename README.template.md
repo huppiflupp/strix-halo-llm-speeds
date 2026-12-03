@@ -177,6 +177,23 @@ convolution scales folded into the attention scale and norm epsilon, copy-free d
 faster (33.1 → 34.1 tok/s), but with `ngram-simple,draft-dspark` nothing is left: the 3-token verification batches
 are not faster, and the folds change rounding enough that the drafts hit less often. Not worth using.
 
+**Gufo is the better engine for Inkling** (lab experiment E082). Gufo 0.39.0 has its own Inkling path (HIP) and runs the
+DFlash2 draft model from incoai. Same prompts, temperature 0, tok/s:
+
+| Engine, setting | File rewrite | Text replace | New code | First token, 2.2k prompt |
+|---|---:|---:|---:|---:|
+| llama.cpp Vulkan, no draft | 31.4 | 31.9 | 32.4 | 3.8 s |
+| llama.cpp Vulkan, DFlash2, draft length 3 | 50.0 | 48.7 | 46.1 | |
+| llama.cpp Vulkan, `ngram-simple` + DSpark or DFlash2 | 132–133 | 63–67 | 36–38 | |
+| Gufo, no draft | 46.7 | 48.1 | 48.9 | 1.1 s |
+| **Gufo, DFlash2** (prompt lookup built in) | **214** | **133** | **84** | 1.1 s |
+
+Gufo runs Unsloth's UD-Q4_K_XL, which keeps the NVFP4 experts. llama.cpp with that same file is no faster than with
+NVFP4, so the gap is the engine, not the weights. Gufo's answers are identical with and without a draft. Gufo also
+loads the ggml-org NVFP4 file, but then the DFlash2 draft does nothing. llama.cpp master can run DFlash2 too, after
+converting incoai's draft with `--target-model-dir`. Without prompt lookup it gives +40–70 %, and the draft length
+must be cut to 3: at 7 only 38 % of the drafts are accepted. On top of `ngram-simple` it adds nothing.
+
 **gpt-oss-120b.** Generation sits at 85 % of the memory-bandwidth ceiling (62.9 tok/s). The
 EAGLE3 draft model makes it slower.
 
