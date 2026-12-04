@@ -195,6 +195,37 @@ loads the ggml-org NVFP4 file, but then the DFlash2 draft does nothing. llama.cp
 converting incoai's draft with `--target-model-dir`. Without prompt lookup it gives +40–70 %, and the draft length
 must be cut to 3: at 7 only 38 % of the drafts are accepted. On top of `ngram-simple` it adds nothing.
 
+**Qwen4-35B-A3B (2026-12-04).** A 35B MoE with 3B active parameters: 30 gated-delta-net layers, 10 attention
+layers with a sparse-attention indexer (2,048 selected tokens), hyper-connections (4 streams) and an 11.5 GB per-layer
+embedding table. llama.cpp master runs it; the halo-box fork with our lab commits doubles prompt speed. Most of the
+decode time went to the dense Q8_0 matrices, so we requantized only the dense trunk and the output head to Q5_K
+(experts and the table untouched): 33.1 GiB, KL divergence 0.045 against the original, 91.6 % same top token.
+
+| Build, weights | Prompt (pp2048) | Generation (tg128) | File rewrite | Text replace | New code |
+|---|---:|---:|---:|---:|---:|
+| llama.cpp master, UD-Q4_K_XL | 1390 | 48.5 | 242 | 151 | 66 |
+| halo-box + lab, UD-Q4_K_XL | 2620 | 51.2 | 337 | 204 | 79 |
+| **halo-box + lab, dense trunk Q5_K** | 2427 | **60.5** | **351** | 196 | **87** |
+| halo-box + lab, UD-Q6_K_XL experts, trunk Q5_K | 2110 | 57.2 | 287 | 179 | 82 |
+
+tok/s; the three right columns are server runs with prompt lookup (`ngram-simple`, keys from the prompt only) plus
+the MTP head (2 drafts on halo-box, 3 on master), temperature 0, no thinking.
+
+Coding duel (six tasks, 55 hidden tests, thinking on, temperature 1.0, top_p 0.95, top_k 20):
+
+| Weights, output budget | Seed 1 | Seed 2 | Seed 3 | Time per run |
+|---|---:|---:|---:|---|
+| trunk Q5_K, 24k tokens | 40 | 42 | | |
+| **trunk Q5_K, 48k tokens** | **48** | **49** | **55** | 14–20 min |
+| UD-Q6_K_XL experts, 48k tokens | 50 | 47 | 42 | 19–22 min |
+
+**Give it at least 48k output tokens.** Qwen4 thinks 11–29k tokens on the harder tasks, writing and checking the
+whole program inside its reasoning, and a 24k limit cut the hardest task off every time. With 48k it averages
+about 101/110 over two runs (Flash-Next 110, Inkling on Gufo 105, NariQ 99). On the first two tasks we also checked
+the causes: the original Q8_0 trunk, running without drafts, and llama.cpp master all land inside the seed spread;
+temperature 0.6 is clearly worse (46 against 59 of 63 points). The six-bit experts cost 5–18 % speed and 15 GB
+and bring nothing measurable.
+
 **gpt-oss-120b.** Generation sits at 85 % of the memory-bandwidth ceiling (62.9 tok/s). The
 EAGLE3 draft model makes it slower.
 
@@ -385,6 +416,7 @@ with CUDA 12.9 for `sm_120a`. NariQ kernels need compute capability 8.0 or newer
 | Model | Run 1 | Run 2 | Time for 6 tasks |
 |---|---:|---:|---|
 | Qwen3.8-Flash-Next (MoE coder, Strix Halo, ~90 GiB) | 55/55 | 55/55 | 614 s / 800 s |
+| Qwen4-35B-A3B, trunk Q5_K, 48k output tokens (Strix Halo, ~46 GiB) | 48–55/55 (3 seeds) | | 863–1173 s |
 | **Qwen3.8-27B NariQ (RTX 5080, 10 GB)** | 46/55 | 53/55 | 819 s / 654 s |
 | GLM-5.3-Flash IQ2_XXS (Strix Halo) | 36/55 (high) | 46/55 (low) | |
 | Laguna S 2.1 (Strix Halo) | 46/55 | 26/55 | ~32 / ~47 min |
