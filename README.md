@@ -6,7 +6,7 @@
 header, search, filter by device. GitHub cannot sort tables in a README.
 
 One list of all language models tried on one machine, with their generation speed in
-tokens per second. 53 models with a measured speed, 323 single measurements, and 5 models that were tried without producing a number.
+tokens per second. 53 models with a measured speed, 325 single measurements, and 5 models that were tried without producing a number.
 
 **Machine:** AMD Ryzen AI MAX+ 395, Radeon 8060S iGPU (gfx1151, RDNA 3.5) + XDNA2 NPU,
 128 GB LPDDR5X-8000 unified memory, Nobara Linux 44, kernel 7.1–7.2.
@@ -33,8 +33,8 @@ the running service where there is one. Every other measurement of the same mode
 | 5 | Qwen3.6-35B-A3B | 35B MoE, 3B active | UD-IQ4_XS, dense trunk IQ4_XS (imatrix), 17.3 GB | llama.cpp (lab build halobox-gdn), Vulkan, llama-server -c 32768 -fa 1 -ub 2048, MTP draft length 3, 48k vocabulary list, -np 1, temperature 0, thinking off, 3 prompts x 512 tokens (code, German prose, reasoning walk-through); settings of the services llama-qwen36 and llama-qwen36-familie | **code 165.9, prose 102.9, reasoning 139.9 (mean of the three)** | pp2048 (llama-bench) | D |
 | 6 | llama3.2:1b | 1B dense | 1.3 GB | Ollama | **135.1** | — | B |
 | 7 | qwen3:1.7b | 2B dense | 1.4 GB | Ollama | **128.5** | — | B |
-| 8 | Qwen3-30B-A3B-Instruct-2507 | 30B MoE, 3B active | IQ4_XS, 16.4 GB | llama.cpp (lab build), Vulkan, service | **94.3** | 2115 | D |
-| 9 | Qwen4-35B-A3B | 35B MoE, 3B active, gated delta net + sparse attention, hyper-connections, 11.5 GB PLE table | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | llama.cpp (lab build halo-box + lab commits), Vulkan, service llama-qwen4, 262k, ngram-simple 16/64 (prompt only) + MTP head Q8_0 --spec-draft-n-max 2, temperature 0, no thinking, 1000-token new-code answer | **file rewrite 351, text replace 196** | pp2048 from llama-bench | D |
+| 8 | Qwen4-35B-A3B | 35B MoE, 3B active, gated delta net + sparse attention, hyper-connections, 11.5 GB PLE table | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | llama.cpp (lab build halo-box + lab commits + DFlash2 tap on mixed hc rows), Vulkan, service llama-qwen4, 1M context, ngram-simple 16/64 (prompt only) + DFlash2 drafter Q8_0 (RadixArk, own conversion) --spec-draft-n-max 2, temperature 0, no thinking, 1000-token new-code answer | **file rewrite 378, text replace 244; draft n 4: 392 / 259 / 124** | pp2048 from llama-bench (same trunk as E083) | D |
+| 9 | Qwen3-30B-A3B-Instruct-2507 | 30B MoE, 3B active | IQ4_XS, 16.4 GB | llama.cpp (lab build), Vulkan, service | **94.3** | 2115 | D |
 | 10 | llama3.2:3b | 3.2B dense | 2 GB | Ollama | **84.7** | — | B |
 | 11 | Inkling-2-Mini | 26B MoE, 3.4B active, looped (layers 6-17 run 3x) | UD-Q4_K_XL (unsloth, NVFP4 experts kept), 17.6 GB | Gufo 0.39.0 (image gufo-runtime), HIP, gufo serve llm --sessions 1 --context 16384 --speculative dflash2 (gufo-org DFlash2 Q4_K_M, 0.3 GB), temperature 0, reasoning none, 1000-token new-code answer | **file rewrite 214, text replace 133 (prompt lookup built in)** | estimated from time to first token, 1.06 s on 2191 tokens | D |
 | 12 | gemma4:e2b | — | Q4_K_M, 7.2 GB | Ollama | **82** | — | A |
@@ -186,6 +186,20 @@ Models with more than one measurement, fastest first. Click a name to open its t
 </details>
 
 <details>
+<summary><b>Qwen4-35B-A3B</b> — 6 measurements, 48.5 to 100.5 tok/s</summary>
+
+| Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
+|---|---|---|---:|---:|---|---|---|
+| llama.cpp (lab build halo-box + lab commits + DFlash2 tap on mixed hc rows) | Vulkan, service llama-qwen4, 1M context, ngram-simple 16/64 (prompt only) + DFlash2 drafter Q8_0 (RadixArk, own conversion) --spec-draft-n-max 2, temperature 0, no thinking, 1000-token new-code answer | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | file rewrite 378, text replace 244; draft n 4: 392 / 259 / 124 | pp2048 from llama-bench (same trunk as E083) | D | 2026-12-10 | thinking mode at temperature 1.0: 77 tok/s (MTP 2: 67); drafter tap from potto007 llama.cpp qwen4-speed 25c59c2235; lab E085 |
+| llama.cpp (potto007 qwen4-speed 8e0ada4d3) | Vulkan, server, ngram-simple 16/64 + DFlash2 drafter Q8_0 --spec-draft-n-max 4, temperature 0, no thinking, 1000-token new-code answer | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | file rewrite 288, text replace 202 | TTFT 1.41 s on 1.6k (lab build 0.88 s) | D | 2026-12-10 | branch from llama.cpp#34126 (2.4-3.3x on RTX 5090 comes from CUDA kernels); on Vulkan slower than the lab build, only its drafter tap helps; lab E085 |
+| llama.cpp (lab build halo-box + lab commits) | Vulkan, service llama-qwen4, 262k, ngram-simple 16/64 (prompt only) + MTP head Q8_0 --spec-draft-n-max 2, temperature 0, no thinking, 1000-token new-code answer | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | file rewrite 351, text replace 196 | pp2048 from llama-bench | D | 2026-12-04 | coding duel 48 + 49 + 55 of 55 with max_tokens 48k (24k cuts the longest task); 83 tok/s at temperature 1.0; KLD of the Q5_K trunk 0.045; lab E083 |
+| llama.cpp (lab build halo-box + lab commits) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | 60.5 | pp2048 | C | 2026-12-04 | original UD-Q4_K_XL (Q8_0 trunk) 51.2 / 2620; dense trunk IQ4_XS 66.0 but KLD 0.099 |
+| llama.cpp (lab build halo-box + lab commits) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q6_K_XL experts, dense trunk + head Q5_K, 51.3 GB | server: file 287, text 179, new code 82 | pp2048 | C | 2026-12-04 | coding duel 50 + 47 + 42 of 55: six-bit experts not better than Q4 |
+| llama.cpp (master 1579b0254) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q4_K_XL (unsloth), 36 GB | 48.5 | pp2048 | C | 2026-12-04 | server ngram-simple + MTP 3: 242 / 151 / 66 (file / text / new code) |
+
+</details>
+
+<details>
 <summary><b>Qwen3-30B-A3B-Instruct-2507</b> — 12 measurements, 72.71 to 95.82 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
@@ -202,18 +216,6 @@ Models with more than one measurement, fastest first. Click a name to open its t
 | llama.cpp (fork v0.6.4) | Vulkan | IQ4_XS, 16.4 GB | 84.94 | 1542.13 | C | 2026-08 | — |
 | llama.cpp mainline | Vulkan, no extra flags | IQ4_XS, 16.4 GB | 84.33 | 1339.84 | C | 2026-08 | — |
 | llama.cpp mainline | HIP (ROCm), guide flags | IQ4_XS, 16.4 GB | 72.71 | 1295.68 | C | 2026-08 | August HIP build computed wrong results on gfx1151 (found 2026-09-14); speed only |
-
-</details>
-
-<details>
-<summary><b>Qwen4-35B-A3B</b> — 4 measurements, 48.5 to 86.7 tok/s</summary>
-
-| Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
-|---|---|---|---:|---:|---|---|---|
-| llama.cpp (lab build halo-box + lab commits) | Vulkan, service llama-qwen4, 262k, ngram-simple 16/64 (prompt only) + MTP head Q8_0 --spec-draft-n-max 2, temperature 0, no thinking, 1000-token new-code answer | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | file rewrite 351, text replace 196 | pp2048 from llama-bench | D | 2026-12-04 | coding duel 48 + 49 + 55 of 55 with max_tokens 48k (24k cuts the longest task); 83 tok/s at temperature 1.0; KLD of the Q5_K trunk 0.045; lab E083 |
-| llama.cpp (lab build halo-box + lab commits) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | 60.5 | pp2048 | C | 2026-12-04 | original UD-Q4_K_XL (Q8_0 trunk) 51.2 / 2620; dense trunk IQ4_XS 66.0 but KLD 0.099 |
-| llama.cpp (lab build halo-box + lab commits) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q6_K_XL experts, dense trunk + head Q5_K, 51.3 GB | server: file 287, text 179, new code 82 | pp2048 | C | 2026-12-04 | coding duel 50 + 47 + 42 of 55: six-bit experts not better than Q4 |
-| llama.cpp (master 1579b0254) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q4_K_XL (unsloth), 36 GB | 48.5 | pp2048 | C | 2026-12-04 | server ngram-simple + MTP 3: 242 / 151 / 66 (file / text / new code) |
 
 </details>
 
@@ -1047,4 +1049,4 @@ files.
 | ai395-setup (private) | candidate run, colibri and Qwen3.8 measurements |
 | strix-halo-kernel-lab (private) | lab book, the gains of the lab builds, the first GLM-5.3-Flash load attempt |
 
-Last consolidated: 2026-12-04.
+Last consolidated: 2026-12-10.
