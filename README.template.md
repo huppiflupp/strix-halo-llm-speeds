@@ -218,6 +218,8 @@ Coding duel (six tasks, 55 hidden tests, thinking on, temperature 1.0, top_p 0.9
 | trunk Q5_K, 24k tokens | 40 | 42 | | |
 | **trunk Q5_K, 48k tokens** | **48** | **49** | **55** | 14–20 min |
 | UD-Q6_K_XL experts, 48k tokens | 50 | 47 | 42 | 19–22 min |
+| Fable-5-Coding-Distilled (community LoRA), Q4_K_M, 48k tokens | 42 | 33 | 42 | 5–8 min |
+| same, `reasoning_effort: xhigh` | 42 | 41 | 42 | 9–13 min |
 
 **Give it at least 48k output tokens.** Qwen4 thinks 11–29k tokens on the harder tasks, writing and checking the
 whole program inside its reasoning, and a 24k limit cut the hardest task off every time. With 48k it averages
@@ -225,6 +227,16 @@ about 101/110 over two runs (Flash-Next 110, Inkling on Gufo 105, NariQ 99). On 
 the causes: the original Q8_0 trunk, running without drafts, and llama.cpp master all land inside the seed spread;
 temperature 0.6 is clearly worse (46 against 59 of 63 points). The six-bit experts cost 5–18 % speed and 15 GB
 and bring nothing measurable.
+
+**The "Fable 5 coding distill" of Qwen4 is worse, not better** (2026-12-17). `banyohavlusu23/Qwen4-35B-A3B-Fable-5-Coding-Distilled-GGUF`
+is a rank-32 LoRA trained for 50 steps on 400 coding traces cut at 4096 tokens, published without any evaluation. Same server,
+drafter and sampling as above: 42, 33 and 42 of 55 against 48, 49 and 55 for the base model. It thinks 5–10 times less
+(about 5k tokens per answer instead of up to 29k) and loses most on the tasks where long reasoning pays off (interval
+merging 4.7 against 10.3 of 11, path search 2 against 5 of 6). A run takes 6.5 minutes instead of 14–20. Asking for more
+thinking (`chat_template_kwargs: {"reasoning_effort": "xhigh"}`, the step above the default `high`) raises it to about
+8k tokens per answer and 41.7 points on average, still nine below the base model. Its Q4_K_M has no
+imatrix, which explains a point or two at most. Running it needs the PLE table: the one inside our Q5_K file is refused
+because the chat template differs, so the table was copied into a file of its own.
 
 **gpt-oss-120b.** Generation sits at 85 % of the memory-bandwidth ceiling (62.9 tok/s). The
 EAGLE3 draft model makes it slower.
