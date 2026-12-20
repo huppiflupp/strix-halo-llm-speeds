@@ -465,6 +465,8 @@ Caveats that apply to the whole list:
   6/6; the task results are in the source repositories.
 * **One coding-agent task, five models, one run each** (2026-11-04, uncontrolled sampling): a
   picture of who finished, not a ranking; see [`agent-task-test-2026-11-04.md`](agent-task-test-2026-11-04.md).
+* **Two coding-agent tasks, Mistral 5 Nano against Qwen3.8 Flash-Next, two runs each** (2026-12-20):
+  both solve both, Mistral 5 Nano is done in 4-22 minutes; see [`agent-task-test-2026-12-20.md`](agent-task-test-2026-12-20.md).
 
 ## Adding a measurement
 
