@@ -247,6 +247,26 @@ not the same model.
 **NPU.** The same Gemma 4 E4B weights are about 5× slower on the NPU than on the iGPU. The
 NPU is a second compute unit that runs while the iGPU is busy, not an accelerator.
 
+**Muse Glimmer 1.5 30B (2026-12-20).** Meta's model from 2026-12-18 is dense: 29.6B parameters including a 1.8B
+vision encoder, 52 layers of which only 13 attend over the whole context (the others use a 2,048-token window). Meta
+ships INT4 weights trained for that format (quantization-aware distillation, group size 256) and a DFlash2 draft model.
+Without a draft, llama.cpp reads 14.6 GiB per token at 13.8 tok/s, which is the memory bandwidth limit. Everything above
+that comes from drafting. Same prompts as for Inkling and Qwen4, reasoning_effort low (the chat template has no "off"),
+temperature 0, tok/s:
+
+| Engine, setting | File rewrite | Text replace | New code | First token, 1.6k prompt | Memory, 1M context |
+|---|---:|---:|---:|---:|---:|
+| llama.cpp Vulkan, DFlash2, draft length 15 (Meta's default) | 74 | 58 | 47 | 4.8 s | 36 GB |
+| llama.cpp Vulkan, DFlash2, draft length 4 | 50 | 48 | 45 | | |
+| llama.cpp Vulkan, `ngram-simple` + DFlash2, draft length 8 | 127 | 64 | 35 | | |
+| **Gufo + franzmoca/muse-glimmer-gufo-extension 0.1.0** (HIP), DFlash2 | **147** | **135** | **101** | 2.5 s | 32 GB |
+
+The Gufo extension builds into Gufo main (107c2c2, `nix build`; no Gufo release has the extension API it needs yet) and
+reads Meta's INT4 safetensors, not the GGUF. Coding duel (six tasks, 55 hidden tests, reasoning_effort low, temperature
+1.0, top_p 0.95, top_k 64, seeds 1-3): llama.cpp 55 + 55 + 49, Gufo 55 + 53 + 46, the 46 because one answer opened its
+code block with "```pythonimport" (55 once a newline is added). Gufo needs about 3 minutes per duel run, llama.cpp about 6.
+The model thinks briefly at low effort: 0.4-2.8k tokens per task, against up to 29k for Qwen4.
+
 ## Speech models (Gufo 0.22.0)
 
 Not language models and not measured in tok/s, so **not in the list or in `models.csv`**.
