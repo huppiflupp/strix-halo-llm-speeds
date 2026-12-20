@@ -64,5 +64,9 @@ Options added: `--conversation-cache-mib 8192 --kv-idle-shrink-seconds 0 --kv-mi
 | Task, run | Result | Time | Cache losses |
 |---|---|---:|---:|
 | Repair 1 | 652/652, hidden 40/40 | 3 min 53 s | 0 of 20 requests |
+| Repair 2 | 652/652, hidden 40/40 | 5 min 51 s (before: 16 min 8 s, 14 losses) | 0 of 24 requests |
+| Build 1 | hidden 14/14 | 9 min 21 s (before: 10 min 8 s, 5 losses) | 0 of 22 requests |
 
-The remaining repeats were still running when this was written.
+The second build run was stopped early because the machine was needed, so it has no result. Three runs without a
+loss fit the explanation above, but the new version and the new options were changed together, so this does not show
+which of them helped. Runs also differ in length by chance.
