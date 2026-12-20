@@ -6,7 +6,7 @@
 header, search, filter by device. GitHub cannot sort tables in a README.
 
 One list of all language models tried on one machine, with their generation speed in
-tokens per second. 56 models with a measured speed, 332 single measurements, and 5 models that were tried without producing a number.
+tokens per second. 56 models with a measured speed, 334 single measurements, and 5 models that were tried without producing a number.
 
 **Machine:** AMD Ryzen AI MAX+ 395, Radeon 8060S iGPU (gfx1151, RDNA 3.5) + XDNA2 NPU,
 128 GB LPDDR5X-8000 unified memory, Nobara Linux 44, kernel 7.1–7.2.
@@ -42,8 +42,8 @@ the running service where there is one. Every other measurement of the same mode
 | 14 | Qwen4-35B-A3B-Fable-5-Coding-Distilled | 35B MoE, 3B active; community LoRA (r32, 50 steps on 400 traces, 4k max length) on Qwen4-35B-A3B | Q4_K_M (no imatrix, banyohavlusu23) + 11.5 GB PLE table IQ4_NL, 33.5 GB | llama.cpp (lab build halo-box + lab commits + DFlash2 tap), Vulkan, llama-server --ple, ngram-simple 16/64 (prompt only) + DFlash2 drafter Q8_0 n 2, thinking on, temperature 1.0, coding-duel answers | **mean over the 18 coding-duel answers, drafter acceptance 66 %** | — | D |
 | 15 | Nemotron-3-Nano-30B-A3B | 31B MoE, 3.5B active | UD-IQ2_XXS, 18.1 GB | llama.cpp (lab build hybrid), Vulkan, no draft, llama-bench -fa 1 -ub 2048 | **76.02** | pp512 1738 (default ub), pp2048 2030 | C |
 | 16 | granite4.2:3b | 3.7B dense | 2.3 GB | Ollama | **74.9** | — | B |
-| 17 | Gemma-4-26B-A4B-it | 25.2B MoE, 3.8B active | QAT Q4_0 (google/gemma-4-26B-A4B-it-qat-q4_0-gguf), 14.4 GB | llama.cpp 9b56ccf00, Vulkan, llama-bench -fa 1 | **65.8 through the server (3 German prompts, no thinking)** | pp512 1925, pp2048 1785; with -ub 2048 pp2048 2100 | C |
-| 18 | Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview) | 95B MoE, 7B active | original safetensors (mistralai), 63.3 GB | Crucible v0.49.0 (container crucible-strix-halo), OpenAI server, context 65536; 1000-token code answer, temperature 1.0 / min_p 0.005, 2 seeds, wall time | **67.8 (65.3-70.2); temperature 0: 74.9** | 13k-token prompt, wall time | D |
+| 17 | Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview) | 95B MoE, 7B active | original safetensors (mistralai), 63.3 GB | Crucible v0.51.0 (container crucible-strix-halo), OpenAI server, context 262144, --lookup 7, reasoning_effort low, temperature 1.0 / min_p 0.005, wall time; six coding-duel prompts x 2000 tokens, MTP depth 3 (default); 85 W | **70.8 (67-78 per prompt); depth 5: 72.5; temperature 0: 72.4; file rewrite 131.5 (86.2 without lookup)** | 13k-token prompt; 60k: 1764 (v0.49.0: 1531) | D |
+| 18 | Gemma-4-26B-A4B-it | 25.2B MoE, 3.8B active | QAT Q4_0 (google/gemma-4-26B-A4B-it-qat-q4_0-gguf), 14.4 GB | llama.cpp 9b56ccf00, Vulkan, llama-bench -fa 1 | **65.8 through the server (3 German prompts, no thinking)** | pp512 1925, pp2048 1785; with -ub 2048 pp2048 2100 | C |
 | 19 | qwen3-vl:30b | 30B | Q4_K_M, 19.6 GB | Ollama | **64.5** | — | A |
 | 20 | Flint | 39.8B MoE, 2.5B active | UD-Q4_K_XL (unsloth/flint-GGUF), 25.1 GB | llama.cpp 303220975 (upstream, needs #30928), Vulkan, llama-bench -fa 1; server -c 65536, no draft (Flint has no MTP head) | **56.8-58.1 in the code duel (7-8.6k tokens per answer)** | pp512 1451, pp4096 1359 | C |
 | 21 | Ornith-1.5-35B-A3B | 35B MoE, 3B active | Q4_K_M, 21.7 GB | Ollama | **60** | — | B |
@@ -301,22 +301,24 @@ Models with more than one measurement, fastest first. Click a name to open its t
 </details>
 
 <details>
+<summary><b>Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview)</b> — 4 measurements, 33 to 71.9 tok/s</summary>
+
+| Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
+|---|---|---|---:|---:|---|---|---|
+| Crucible v0.51.0 (container crucible-strix-halo) | OpenAI server, context 262144, --lookup 7, reasoning_effort low, temperature 1.0 / min_p 0.005, wall time; one code prompt x 3 seeds, 120 W power limit instead of 85 W | original safetensors (mistralai), 63.3 GB | 71.9 (69.6-73.3), 70.5 at 85 W; file rewrite 136.9 | 13k-token prompt; 60k: 1943 | D | 2026-12-20 | GPU clock about 2.8 instead of 2.3 GHz: prompt +10 %, new code only +2 %, so decoding is limited by memory bandwidth |
+| Crucible v0.51.0 (container crucible-strix-halo) | OpenAI server, context 262144, --lookup 7, reasoning_effort low, temperature 1.0 / min_p 0.005, wall time; six coding-duel prompts x 2000 tokens, MTP depth 3 (default); 85 W | original safetensors (mistralai), 63.3 GB | 70.8 (67-78 per prompt); depth 5: 72.5; temperature 0: 72.4; file rewrite 131.5 (86.2 without lookup) | 13k-token prompt; 60k: 1764 (v0.49.0: 1531) | D | 2026-12-20 | 51.5 GiB GTT at start, the same with 1M context (KV is allocated on demand); output text identical for every switch. Retrained MTP heads via --draft-overlay (abliter8-ai c4-s125, w4-s135): 1-2 % slower here |
+| Crucible v0.49.0 (container crucible-strix-halo) | OpenAI server, context 65536; 1000-token code answer, temperature 1.0 / min_p 0.005, 2 seeds, wall time | original safetensors (mistralai), 63.3 GB | 67.8 (65.3-70.2); temperature 0: 74.9 | 13k-token prompt, wall time | D | 2026-12-19 | 51.5 GiB GTT; code duel (6 tasks, 55 hidden tests) 54 + 54 + 54 of 55 at reasoning_effort high (18-24 min) and again at low (8-13 min); the one failure is always t1 test_performance |
+| llama.cpp (master 5ceda6dfc) | Vulkan, llama-bench, no MTP | MXFP4 GGUF | server with MTP draft length 1 / 2 / 3: 39.5-41 / 38.5-41.7 / 36.7-41 | pp2048 | C | 2026-12-19 | 52 GiB; half the speed of Crucible; code duel stopped after 4 of 6 tasks (36 of 37 tests) |
+
+</details>
+
+<details>
 <summary><b>Gemma-4-26B-A4B-it</b> — 2 measurements, 14.51 to 68.6 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
 |---|---|---|---:|---:|---|---|---|
 | llama.cpp 9b56ccf00 | Vulkan, llama-bench -fa 1 | QAT Q4_0 (google/gemma-4-26B-A4B-it-qat-q4_0-gguf), 14.4 GB | 65.8 through the server (3 German prompts, no thinking) | pp512 1925, pp2048 1785; with -ub 2048 pp2048 2100 | C | 2026-10-21 | prompted by a Reddit test (90/100 at 52-54 t/s in LM Studio). Tool calls 23/24 at 3.8 s per case (best so far), receipt picture 9/9, but code duel 0/5 error-free (fixed tests 14/46/45/46/43 of 47) vs 4/5 for the Qwen3.8-27B coder; MTP draft (BF16 head, n=3) slower: 53/67/58 tok/s, acceptance 36 %. Wikitext perplexity ~900 on GPU and CPU alike (the QAT instruct model on raw text), so not a compute error |
 | llama.cpp 4f31296a9 | Vulkan, llama-bench -fa 1 -ub 2048 | BF16, 50.5 GB | 14.51 | pp512 514, pp4096 748; at 8k depth tg 13.8 | C | 2026-10-13 | MTP (12.3) and DFlash (9.3) drafts are slower than no draft (14.3, server); MU candidate test 2026-10-13 (~/bench/mu-kandidaten) |
-
-</details>
-
-<details>
-<summary><b>Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview)</b> — 2 measurements, 33 to 67.8 tok/s</summary>
-
-| Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
-|---|---|---|---:|---:|---|---|---|
-| Crucible v0.49.0 (container crucible-strix-halo) | OpenAI server, context 65536; 1000-token code answer, temperature 1.0 / min_p 0.005, 2 seeds, wall time | original safetensors (mistralai), 63.3 GB | 67.8 (65.3-70.2); temperature 0: 74.9 | 13k-token prompt, wall time | D | 2026-12-19 | 51.5 GiB GTT; code duel (6 tasks, 55 hidden tests) 54 + 54 + 54 of 55 at reasoning_effort high (18-24 min) and again at low (8-13 min); the one failure is always t1 test_performance |
-| llama.cpp (master 5ceda6dfc) | Vulkan, llama-bench, no MTP | MXFP4 GGUF | server with MTP draft length 1 / 2 / 3: 39.5-41 / 38.5-41.7 / 36.7-41 | pp2048 | C | 2026-12-19 | 52 GiB; half the speed of Crucible; code duel stopped after 4 of 6 tasks (36 of 37 tests) |
 
 </details>
 
