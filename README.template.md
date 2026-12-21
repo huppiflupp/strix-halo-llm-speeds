@@ -267,6 +267,30 @@ reads Meta's INT4 safetensors, not the GGUF. Coding duel (six tasks, 55 hidden t
 code block with "```pythonimport" (55 once a newline is added). Gufo needs about 3 minutes per duel run, llama.cpp about 6.
 The model thinks briefly at low effort: 0.4-2.8k tokens per task, against up to 29k for Qwen4.
 
+**All ai395 services at depth (2026-12-21).** Every service started from its own start script, all others off, one
+warm-up prompt, then one fresh prompt per depth (llama.cpp source with a unique prefix, so no cache hit) followed by a German
+summary question; 300 output tokens at temperature 0. Cells: prompt read tok/s (tokens / time to first token, client wall
+clock) / output tok/s afterwards. Output here is prose with thinking, so drafts help less than in the code probes above.
+"–" = beyond the service's context per slot.
+
+| Service | 4k | 32k | 128k | 256k | 512k | 1M |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen4-35B-A3B, llama.cpp lab, 1M | 1637 / 55 | 1853 / 61 | 1663 / 53 | 1461 / 52 | 1206 / 50 | 889 / 42 |
+| Muse Glimmer 1.5 30B (dense), Gufo, 1M | 599 / 27 | 566 / 24 | 443 / 20 | 330 / 18 | 222 / 15 | 134 / 11 |
+| Mistral 5 Nano, Crucible, 262k | 1186 / 49 | 1201 / 44 | 954 / 38 | 772 / 35 | – | – |
+| Inkling 2 Mini, Gufo, 262k | 1215 / 47 | 1144 / 39 | 879 / 36 | 663 / 32 | – | – |
+| Qwen3.6-35B-A3B, llama.cpp lab, 262k | 1201 / 68 | 1066 / 57 | 584 / 33 | 335 / 19 | – | – |
+| Qwen3.6 family service, 2 x 262k | 1204 / 71 | 1061 / 58 | 585 / 35 | 338 / 22 | – | – |
+| Qwen3.8-27B Uncensored Q8_0 (dense), llama.cpp, 262k | 359 / 14 | 316 / 13 | 190 / 10 | **GPU crash** | – | – |
+| Gemma 4 31B Q5_K_M (dense), llama.cpp, 2 x 32k | 143 / 18 | **GPU crash** | – | – | – | – |
+| Qwen3-30B-A3B-2507, llama.cpp, 32k | 1463 / 77 | 760 / 41 | – | – | – | – |
+| Qwen3-1.7B, llama.cpp, 2 x 8k | 4960 / 83 | 4397 / 74 | – | – | – | – |
+
+Filling 1M took Qwen4 19 minutes and Glimmer 2 h 9 min. The two dense llama.cpp models crashed the GPU: Gemma 4 31B
+at 31k tokens and Qwen3.8-27B at about 250k (after 35 minutes of prompt reading), both times `amdgpu ring comp_1.1.0
+timeout` and `ErrorDeviceLost` in llama-server; the kernel reset the compute queue and the machine stayed usable.
+Sweep script and raw results: `bench/tiefe-2026-12-21` on ai395 (not in this repo).
+
 ## Speech models (Gufo 0.22.0)
 
 Not language models and not measured in tok/s, so **not in the list or in `models.csv`**.

@@ -6,7 +6,7 @@
 header, search, filter by device. GitHub cannot sort tables in a README.
 
 One list of all language models tried on one machine, with their generation speed in
-tokens per second. 57 models with a measured speed, 337 single measurements, and 5 models that were tried without producing a number.
+tokens per second. 59 models with a measured speed, 347 single measurements, and 5 models that were tried without producing a number.
 
 **Machine:** AMD Ryzen AI MAX+ 395, Radeon 8060S iGPU (gfx1151, RDNA 3.5) + XDNA2 NPU,
 128 GB LPDDR5X-8000 unified memory, Nobara Linux 44, kernel 7.1–7.2.
@@ -38,51 +38,53 @@ the running service where there is one. Every other measurement of the same mode
 | 10 | Qwen3-30B-A3B-Instruct-2507 | 30B MoE, 3B active | IQ4_XS, 16.4 GB | llama.cpp (lab build), Vulkan, service | **94.3** | 2115 | D |
 | 11 | llama3.2:3b | 3.2B dense | 2 GB | Ollama | **84.7** | — | B |
 | 12 | Inkling-2-Mini | 26B MoE, 3.4B active, looped (layers 6-17 run 3x) | UD-Q4_K_XL (unsloth, NVFP4 experts kept), 17.6 GB | Gufo 0.39.0 (image gufo-runtime), HIP, gufo serve llm --sessions 1 --context 16384 --speculative dflash2 (gufo-org DFlash2 Q4_K_M, 0.3 GB), temperature 0, reasoning none, 1000-token new-code answer | **file rewrite 214, text replace 133 (prompt lookup built in)** | estimated from time to first token, 1.06 s on 2191 tokens | D |
-| 13 | Qwen3.8-Flash-Next | 125B MoE, 6B active | UD-Q4_K_XL (Unsloth, pinned d9620119), 111.3 GB | Gufo 0.43.0 (container gufo-runtime, ROCm), coder settings: OpenAI server, context 262144, 1 session, reasoning_effort medium, fresh disk cache; 1500-token code answer, 3 seeds at temperature 1.0 / top_p 0.95 / top_k 20, wall time; DFlash2 drafter Q4_K_M | **82.7 (79.7-85.5); temperature 0: code 85.2, file rewrite 152.9** | 13k-token prompt, wall time | D |
-| 14 | gemma4:e2b | — | Q4_K_M, 7.2 GB | Ollama | **82** | — | A |
-| 15 | Qwen4-35B-A3B-Fable-5-Coding-Distilled | 35B MoE, 3B active; community LoRA (r32, 50 steps on 400 traces, 4k max length) on Qwen4-35B-A3B | Q4_K_M (no imatrix, banyohavlusu23) + 11.5 GB PLE table IQ4_NL, 33.5 GB | llama.cpp (lab build halo-box + lab commits + DFlash2 tap), Vulkan, llama-server --ple, ngram-simple 16/64 (prompt only) + DFlash2 drafter Q8_0 n 2, thinking on, temperature 1.0, coding-duel answers | **mean over the 18 coding-duel answers, drafter acceptance 66 %** | — | D |
-| 16 | Nemotron-3-Nano-30B-A3B | 31B MoE, 3.5B active | UD-IQ2_XXS, 18.1 GB | llama.cpp (lab build hybrid), Vulkan, no draft, llama-bench -fa 1 -ub 2048 | **76.02** | pp512 1738 (default ub), pp2048 2030 | C |
-| 17 | granite4.2:3b | 3.7B dense | 2.3 GB | Ollama | **74.9** | — | B |
-| 18 | Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview) | 95B MoE, 7B active | original safetensors (mistralai), 63.3 GB | Crucible v0.51.0 (container crucible-strix-halo), OpenAI server, context 262144, --lookup 7, reasoning_effort low, temperature 1.0 / min_p 0.005, wall time; six coding-duel prompts x 2000 tokens, MTP depth 3 (default); 85 W | **70.8 (67-78 per prompt); depth 5: 72.5; temperature 0: 72.4; file rewrite 131.5 (86.2 without lookup)** | 13k-token prompt; 60k: 1764 (v0.49.0: 1531) | D |
-| 19 | Gemma-4-26B-A4B-it | 25.2B MoE, 3.8B active | QAT Q4_0 (google/gemma-4-26B-A4B-it-qat-q4_0-gguf), 14.4 GB | llama.cpp 9b56ccf00, Vulkan, llama-bench -fa 1 | **65.8 through the server (3 German prompts, no thinking)** | pp512 1925, pp2048 1785; with -ub 2048 pp2048 2100 | C |
-| 20 | qwen3-vl:30b | 30B | Q4_K_M, 19.6 GB | Ollama | **64.5** | — | A |
-| 21 | Flint | 39.8B MoE, 2.5B active | UD-Q4_K_XL (unsloth/flint-GGUF), 25.1 GB | llama.cpp 303220975 (upstream, needs #30928), Vulkan, llama-bench -fa 1; server -c 65536, no draft (Flint has no MTP head) | **56.8-58.1 in the code duel (7-8.6k tokens per answer)** | pp512 1451, pp4096 1359 | C |
-| 22 | Ornith-1.5-35B-A3B | 35B MoE, 3B active | Q4_K_M, 21.7 GB | Ollama | **60** | — | B |
-| 23 | Gemma-4-E4B-it | 4B active | Q4_K_M, 5.6 GB | Lemonade (llama.cpp), Vulkan | **56.8** | — | A |
-| 24 | gpt-oss-120b | 117B MoE, 4 of 128 experts active | MXFP4, 63.4 GB | llama.cpp master + PR #27952, Vulkan, llama-bench | **53.7** | 1151.9 | C |
-| 25 | qwen3-coder-next | 80B MoE, 3B active | 52 GB | Ollama | **51.1** | — | B |
-| 26 | nex-agi Nex-N2.5-mini | 35B MoE | Q4_K_M, 21.3 GB | Ollama | **50.8** | — | B |
-| 27 | qwen3-next | 80B MoE, 3B active | 50 GB | Ollama | **45.1** | — | B |
-| 28 | DeepSeek-Qwen3-8B | 8B | Q4_1, 4.9 GB | Lemonade (llama.cpp), Vulkan | **40.6** | — | A |
-| 29 | granite4.2 | 8B dense | 5.3 GB | Ollama | **40.4** | — | B |
-| 30 | qwen3-vl:8b-instruct | 8B | Q4_K_M, 6.1 GB | Ollama | **37.3** | — | A |
-| 31 | Mistral-Small-4-119B-2603 | 119B MoE, 6.5B active | Beinsezii GGUF-HALO (q8_0, FFN q6_K), 98 GB | llama.cpp (upstream 254b17730 + one-line Vulkan patch), Vulkan, -fa 1, GGML_VK_LAB_MMID_IGNORE_F32=1 (Vulkan accepts MUL_MAT_ID marked F32), no draft model | **35.3** | 409 (pp512) | C |
-| 32 | MiMo-V2.6-Flash-MOPD | 309B MoE, 15B active | AesSedai BPW2.0, 77.4 GB | llama.cpp (master 4f31296a9), Vulkan, DFlash --spec-draft-n-max 3 --spec-draft-p-min 0.4, -ub 2048, mean of three prompts | **34.3 (26.8–39.2)** | pp2048 with -ub 2048 (231 with -ub 512); 310 at depth 16384 | D |
-| 33 | qwen3.5:9b | 9B | Q4_K_M, 6.6 GB | Ollama | **31.5** | — | A |
-| 34 | Qwen3.5-122B-A10B | 122B MoE, 10B active | UD-Q4_K_XL (unsloth MTP GGUF), 78.6 GB | llama.cpp (lab build hybrid, 3f39e2e39), Vulkan, with MTP, mean of three prompts | **31.0 (22.7–37.0)** | 523 (pp512) | D |
-| 35 | GLM-5.3-Flash | 313B MoE, 17B active | UD-IQ2_XXS + a4 requant (non-expert Q5_K/Q6_K to Q4_K), 101 GB | llama.cpp efe3626b1 + 23 GLM patches from nsbradley88/halo-tuning, Vulkan, MTP draft length 2, probabilistic drafts, 64K draft vocabulary, -c 65536 -ub 1024; temp 1.0, six tasks x2, 600 tokens | **30.4 (25.5–33.7)** | 227 at 2K, 186 at 32K | D |
-| 36 | Qwen3.8-27B | 27B dense | UD-Q4_K_XL (Unsloth, pinned 4ca72078), 17.6 GB | Gufo 0.20.0 (0c03748, container gufo-runtime, ROCm), OpenAI server, DFlash2 draft (Qwen3.8-27B-DFlash2-Q4_K_M, pinned 2d9571f8), context 65536, sampled (temp 0.7 / top_p 0.8, no thinking; code duel temp 0.6 + reasoning budget 8000) | **20.8/33.9/20.1 (3 German prompts, tokens / wall time); code duel 29.5-31.1** | 3.7k prompt 548, 15.9k prompt 565 (wall time, max_tokens 1) | D |
-| 37 | Nemotron-3.5-Bolt-74B-A9B | 74B hybrid MoE (Mamba), 9B active | IQ2_XXS (NVIDIA release mix: experts IQ2_XXS, Mamba in/out NVFP4, attention Q8_0), 22 GB | llama.cpp 9b56ccf00, Vulkan, no draft, llama-bench -fa 1 | **29.0 through the server (3 German prompts, no thinking)** | pp512 529, pp2048 532 | C |
-| 38 | Qwen3.8-27B Heretic (DavidAU finetune) | 27B dense | MTP-Q4_K_M, 18.5 GB | llama.cpp (strix fork 10565), Vulkan, with MTP, 400 tokens | **28.3** | 242 | D |
-| 39 | DeepSeek-V4-Flash-0731 | 284B MoE, 13B active | IQ2_XXS mix (antirez: experts IQ2_XXS / down Q2_K, attention + shared experts + head Q8_0, imatrix, 0731), 86.7 GB | Gufo 0.35.0 (0260e11, container gufo-runtime, ROCm), OpenAI server, 1 session, context 32768, streaming, temperature 0, thinking off; 3 prompts x 512 tokens (code, reasoning walk-through, German prose); prompt = time to first token with 1 output token, fresh prefix; other services stopped, DSpark draft (support model 0731, 5.6 GiB) | **code 35.1, reasoning 28.8, prose 19.5 (mean of the three)** | 4.4k prompt 422, 18.8k prompt 465 | D |
-| 40 | gemma4:12b | 12B dense | Q4_K_M, 7.37 GB | llama.cpp 9731ad3, Vulkan, llama-bench | **25.58** | 741 | C |
-| 41 | DeepSeek-V4.1-Flash-1017 | 763B MoE (384 experts, 6 active) | UD-IQ2_XXS (Unsloth, pinned dfcee0ec), 300 GB | Gufo v0.42.0 (4c07096a, own build in nixos/nix, HIP) on the **iGPU + SSD**, OpenAI server, DSpark drafter (Lucebox Q2K-Q4K), context 65536, 1 session, routed experts streamed from SSD into an 85 GiB expert cache, Engram table read from SSD, reasoning_effort high, temp 1.0 / top_p 1.0 | **21.6-25.7 over 12 code-duel requests (decode_tps from the server log)** | — | D |
-| 42 | NousResearch Hermes-4-14B | 14B dense | Q4_K_M, 9 GB | llama.cpp 9731ad3, Vulkan, llama-bench | **23.45** | 694.5 | C |
-| 43 | Gemma-4-31B-it | 31B dense | Q4_K_M, 17.8 GB | llama.cpp 4f31296a9, Vulkan, llama-server, 3 German prompts x 384 tokens, MTP draft Q8_0 n=4 | **no draft 10.7, n=3 22.8** | — | D |
-| 44 | gemma4:26b-a4b-it-bf16 | 26B MoE, 4B active | F16, 51.7 GB | Ollama | **21.1** | — | A |
-| 45 | DeepSeek-V4-Flash | 284B MoE, 13B active | IQ1_S-XL (1.73 bpw, community quant teamblobfish), 61.5 GB | llama.cpp (Nathanw1014 fork, source build), Vulkan, no draft, llama-bench -fa 1 | **20.52** | pp512 250, pp2048 244 | C |
-| 46 | gpt-oss-20b-FLM | 21B MoE, ~3.6B active | 14 GB | FastFlowLM on the **NPU**, first run | **19.3** | 21.8–26.3 | D |
-| 47 | phi4-reasoning:plus | 14B dense | 11 GB | Ollama | **18.1** | — | B |
-| 48 | Nemotron-3.5-Super-VL-120B-A12B | 124B hybrid MoE (Mamba), 12B active | UD-Q4_K_XL, 86.9 GB | llama.cpp 9b56ccf00, Vulkan, no draft, llama-bench -fa 1 | **—** | pp512 379, pp2048 330 | C |
-| 49 | muse-glimmer | 30B dense | Q4_K_M, 16.74 GB | llama.cpp 9731ad3, Vulkan, llama-bench | **12.4** | 356.6 | C |
-| 50 | gemma4:31b | 31B dense | Q4_K_M, 19.9 GB | Ollama | **9.7** | — | A |
-| 51 | Gemma-4-12B-it | 12B dense | BF16, 23.8 GB | llama.cpp 4f31296a9, Vulkan, llama-bench -fa 1 -ub 2048 | **8.36** | pp512 178, pp4096 190; at 8k depth tg 8.1 | C |
-| 52 | Granite-4.2-30B | 30B dense | Q8_0, 31.1 GB | llama.cpp 4f31296a9, Vulkan, llama-bench -fa 1 -ub 2048 | **6.75** | pp512 359, pp4096 255 | C |
-| 53 | llama3.1:70b | 70B dense | 43 GB | Ollama | **5.6** | — | B |
-| 54 | nemotron | MoE | 43 GB | Ollama | **5.3** | — | B |
-| 55 | Mistral-Medium-3.5-128B | 128B dense | W4A16 (plezan, compressed-tensors, group 128), 74.6 GB | vLLM 0.30.0+strix (kyuz0/vllm-therock-gfx1151, transformers 5.16.1), ROCm, RDNAHybridW4A16 kernel, EAGLE head (mistralai/Mistral-Medium-3.5-128B-EAGLE, dequantized FP8 -> BF16) draft length 3, mean of four prompts | **3.6 (2.4–4.3)** | — | D |
-| 56 | DeepSeek-V4 REAP (pruned) | MoE | 79 GB | colibri, fully resident | **2.19** | — | E |
-| 57 | GLM-5.2 | 744B MoE | int4, 400 GB | colibri on the **iGPU + NVMe**, tuned: 4500 experts in the Vulkan tier, O_DIRECT | **1.29** | — | E |
+| 13 | Qwen3-1.7B | 1.7B dense | Q8_0, 1.8 GB | llama.cpp (strix fork), helper service llama-aufgaben (titles/tags): Vulkan, 16k context = 2 x 8k slots | **output after prompt of 4k: 83; 7k: 74** | prompt read at depth 4k: 4960; 7k: 4397 | D |
+| 14 | Qwen3.8-Flash-Next | 125B MoE, 6B active | UD-Q4_K_XL (Unsloth, pinned d9620119), 111.3 GB | Gufo 0.43.0 (container gufo-runtime, ROCm), coder settings: OpenAI server, context 262144, 1 session, reasoning_effort medium, fresh disk cache; 1500-token code answer, 3 seeds at temperature 1.0 / top_p 0.95 / top_k 20, wall time; DFlash2 drafter Q4_K_M | **82.7 (79.7-85.5); temperature 0: code 85.2, file rewrite 152.9** | 13k-token prompt, wall time | D |
+| 15 | gemma4:e2b | — | Q4_K_M, 7.2 GB | Ollama | **82** | — | A |
+| 16 | Qwen4-35B-A3B-Fable-5-Coding-Distilled | 35B MoE, 3B active; community LoRA (r32, 50 steps on 400 traces, 4k max length) on Qwen4-35B-A3B | Q4_K_M (no imatrix, banyohavlusu23) + 11.5 GB PLE table IQ4_NL, 33.5 GB | llama.cpp (lab build halo-box + lab commits + DFlash2 tap), Vulkan, llama-server --ple, ngram-simple 16/64 (prompt only) + DFlash2 drafter Q8_0 n 2, thinking on, temperature 1.0, coding-duel answers | **mean over the 18 coding-duel answers, drafter acceptance 66 %** | — | D |
+| 17 | Nemotron-3-Nano-30B-A3B | 31B MoE, 3.5B active | UD-IQ2_XXS, 18.1 GB | llama.cpp (lab build hybrid), Vulkan, no draft, llama-bench -fa 1 -ub 2048 | **76.02** | pp512 1738 (default ub), pp2048 2030 | C |
+| 18 | granite4.2:3b | 3.7B dense | 2.3 GB | Ollama | **74.9** | — | B |
+| 19 | Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview) | 95B MoE, 7B active | original safetensors (mistralai), 63.3 GB | Crucible v0.51.0 (container crucible-strix-halo), OpenAI server, context 262144, --lookup 7, reasoning_effort low, temperature 1.0 / min_p 0.005, wall time; six coding-duel prompts x 2000 tokens, MTP depth 3 (default); 85 W | **70.8 (67-78 per prompt); depth 5: 72.5; temperature 0: 72.4; file rewrite 131.5 (86.2 without lookup)** | 13k-token prompt; 60k: 1764 (v0.49.0: 1531) | D |
+| 20 | Gemma-4-26B-A4B-it | 25.2B MoE, 3.8B active | QAT Q4_0 (google/gemma-4-26B-A4B-it-qat-q4_0-gguf), 14.4 GB | llama.cpp 9b56ccf00, Vulkan, llama-bench -fa 1 | **65.8 through the server (3 German prompts, no thinking)** | pp512 1925, pp2048 1785; with -ub 2048 pp2048 2100 | C |
+| 21 | qwen3-vl:30b | 30B | Q4_K_M, 19.6 GB | Ollama | **64.5** | — | A |
+| 22 | Flint | 39.8B MoE, 2.5B active | UD-Q4_K_XL (unsloth/flint-GGUF), 25.1 GB | llama.cpp 303220975 (upstream, needs #30928), Vulkan, llama-bench -fa 1; server -c 65536, no draft (Flint has no MTP head) | **56.8-58.1 in the code duel (7-8.6k tokens per answer)** | pp512 1451, pp4096 1359 | C |
+| 23 | Ornith-1.5-35B-A3B | 35B MoE, 3B active | Q4_K_M, 21.7 GB | Ollama | **60** | — | B |
+| 24 | Gemma-4-E4B-it | 4B active | Q4_K_M, 5.6 GB | Lemonade (llama.cpp), Vulkan | **56.8** | — | A |
+| 25 | gpt-oss-120b | 117B MoE, 4 of 128 experts active | MXFP4, 63.4 GB | llama.cpp master + PR #27952, Vulkan, llama-bench | **53.7** | 1151.9 | C |
+| 26 | qwen3-coder-next | 80B MoE, 3B active | 52 GB | Ollama | **51.1** | — | B |
+| 27 | nex-agi Nex-N2.5-mini | 35B MoE | Q4_K_M, 21.3 GB | Ollama | **50.8** | — | B |
+| 28 | qwen3-next | 80B MoE, 3B active | 50 GB | Ollama | **45.1** | — | B |
+| 29 | DeepSeek-Qwen3-8B | 8B | Q4_1, 4.9 GB | Lemonade (llama.cpp), Vulkan | **40.6** | — | A |
+| 30 | granite4.2 | 8B dense | 5.3 GB | Ollama | **40.4** | — | B |
+| 31 | qwen3-vl:8b-instruct | 8B | Q4_K_M, 6.1 GB | Ollama | **37.3** | — | A |
+| 32 | Mistral-Small-4-119B-2603 | 119B MoE, 6.5B active | Beinsezii GGUF-HALO (q8_0, FFN q6_K), 98 GB | llama.cpp (upstream 254b17730 + one-line Vulkan patch), Vulkan, -fa 1, GGML_VK_LAB_MMID_IGNORE_F32=1 (Vulkan accepts MUL_MAT_ID marked F32), no draft model | **35.3** | 409 (pp512) | C |
+| 33 | MiMo-V2.6-Flash-MOPD | 309B MoE, 15B active | AesSedai BPW2.0, 77.4 GB | llama.cpp (master 4f31296a9), Vulkan, DFlash --spec-draft-n-max 3 --spec-draft-p-min 0.4, -ub 2048, mean of three prompts | **34.3 (26.8–39.2)** | pp2048 with -ub 2048 (231 with -ub 512); 310 at depth 16384 | D |
+| 34 | qwen3.5:9b | 9B | Q4_K_M, 6.6 GB | Ollama | **31.5** | — | A |
+| 35 | Qwen3.5-122B-A10B | 122B MoE, 10B active | UD-Q4_K_XL (unsloth MTP GGUF), 78.6 GB | llama.cpp (lab build hybrid, 3f39e2e39), Vulkan, with MTP, mean of three prompts | **31.0 (22.7–37.0)** | 523 (pp512) | D |
+| 36 | GLM-5.3-Flash | 313B MoE, 17B active | UD-IQ2_XXS + a4 requant (non-expert Q5_K/Q6_K to Q4_K), 101 GB | llama.cpp efe3626b1 + 23 GLM patches from nsbradley88/halo-tuning, Vulkan, MTP draft length 2, probabilistic drafts, 64K draft vocabulary, -c 65536 -ub 1024; temp 1.0, six tasks x2, 600 tokens | **30.4 (25.5–33.7)** | 227 at 2K, 186 at 32K | D |
+| 37 | Qwen3.8-27B | 27B dense | UD-Q4_K_XL (Unsloth, pinned 4ca72078), 17.6 GB | Gufo 0.20.0 (0c03748, container gufo-runtime, ROCm), OpenAI server, DFlash2 draft (Qwen3.8-27B-DFlash2-Q4_K_M, pinned 2d9571f8), context 65536, sampled (temp 0.7 / top_p 0.8, no thinking; code duel temp 0.6 + reasoning budget 8000) | **20.8/33.9/20.1 (3 German prompts, tokens / wall time); code duel 29.5-31.1** | 3.7k prompt 548, 15.9k prompt 565 (wall time, max_tokens 1) | D |
+| 38 | Nemotron-3.5-Bolt-74B-A9B | 74B hybrid MoE (Mamba), 9B active | IQ2_XXS (NVIDIA release mix: experts IQ2_XXS, Mamba in/out NVFP4, attention Q8_0), 22 GB | llama.cpp 9b56ccf00, Vulkan, no draft, llama-bench -fa 1 | **29.0 through the server (3 German prompts, no thinking)** | pp512 529, pp2048 532 | C |
+| 39 | Qwen3.8-27B Heretic (DavidAU finetune) | 27B dense | MTP-Q4_K_M, 18.5 GB | llama.cpp (strix fork 10565), Vulkan, with MTP, 400 tokens | **28.3** | 242 | D |
+| 40 | DeepSeek-V4-Flash-0731 | 284B MoE, 13B active | IQ2_XXS mix (antirez: experts IQ2_XXS / down Q2_K, attention + shared experts + head Q8_0, imatrix, 0731), 86.7 GB | Gufo 0.35.0 (0260e11, container gufo-runtime, ROCm), OpenAI server, 1 session, context 32768, streaming, temperature 0, thinking off; 3 prompts x 512 tokens (code, reasoning walk-through, German prose); prompt = time to first token with 1 output token, fresh prefix; other services stopped, DSpark draft (support model 0731, 5.6 GiB) | **code 35.1, reasoning 28.8, prose 19.5 (mean of the three)** | 4.4k prompt 422, 18.8k prompt 465 | D |
+| 41 | gemma4:12b | 12B dense | Q4_K_M, 7.37 GB | llama.cpp 9731ad3, Vulkan, llama-bench | **25.58** | 741 | C |
+| 42 | DeepSeek-V4.1-Flash-1017 | 763B MoE (384 experts, 6 active) | UD-IQ2_XXS (Unsloth, pinned dfcee0ec), 300 GB | Gufo v0.42.0 (4c07096a, own build in nixos/nix, HIP) on the **iGPU + SSD**, OpenAI server, DSpark drafter (Lucebox Q2K-Q4K), context 65536, 1 session, routed experts streamed from SSD into an 85 GiB expert cache, Engram table read from SSD, reasoning_effort high, temp 1.0 / top_p 1.0 | **21.6-25.7 over 12 code-duel requests (decode_tps from the server log)** | — | D |
+| 43 | NousResearch Hermes-4-14B | 14B dense | Q4_K_M, 9 GB | llama.cpp 9731ad3, Vulkan, llama-bench | **23.45** | 694.5 | C |
+| 44 | Gemma-4-31B-it | 31B dense | Q4_K_M, 17.8 GB | llama.cpp 4f31296a9, Vulkan, llama-server, 3 German prompts x 384 tokens, MTP draft Q8_0 n=4 | **no draft 10.7, n=3 22.8** | — | D |
+| 45 | gemma4:26b-a4b-it-bf16 | 26B MoE, 4B active | F16, 51.7 GB | Ollama | **21.1** | — | A |
+| 46 | DeepSeek-V4-Flash | 284B MoE, 13B active | IQ1_S-XL (1.73 bpw, community quant teamblobfish), 61.5 GB | llama.cpp (Nathanw1014 fork, source build), Vulkan, no draft, llama-bench -fa 1 | **20.52** | pp512 250, pp2048 244 | C |
+| 47 | gpt-oss-20b-FLM | 21B MoE, ~3.6B active | 14 GB | FastFlowLM on the **NPU**, first run | **19.3** | 21.8–26.3 | D |
+| 48 | phi4-reasoning:plus | 14B dense | 11 GB | Ollama | **18.1** | — | B |
+| 49 | Nemotron-3.5-Super-VL-120B-A12B | 124B hybrid MoE (Mamba), 12B active | UD-Q4_K_XL, 86.9 GB | llama.cpp 9b56ccf00, Vulkan, no draft, llama-bench -fa 1 | **—** | pp512 379, pp2048 330 | C |
+| 50 | Qwen3.8-27B-Uncensored | 27B dense | Q8_0, 27.3 GB | llama.cpp (lab build hybrid-port3), service llama-uncensored: Vulkan, 262k context, no draft | **output after prompt of 4k: 14; 30k: 13; 122k: 10** | prompt read at depth 4k: 359; 30k: 316; 122k: 190 | D |
+| 51 | muse-glimmer | 30B dense | Q4_K_M, 16.74 GB | llama.cpp 9731ad3, Vulkan, llama-bench | **12.4** | 356.6 | C |
+| 52 | gemma4:31b | 31B dense | Q4_K_M, 19.9 GB | Ollama | **9.7** | — | A |
+| 53 | Gemma-4-12B-it | 12B dense | BF16, 23.8 GB | llama.cpp 4f31296a9, Vulkan, llama-bench -fa 1 -ub 2048 | **8.36** | pp512 178, pp4096 190; at 8k depth tg 8.1 | C |
+| 54 | Granite-4.2-30B | 30B dense | Q8_0, 31.1 GB | llama.cpp 4f31296a9, Vulkan, llama-bench -fa 1 -ub 2048 | **6.75** | pp512 359, pp4096 255 | C |
+| 55 | llama3.1:70b | 70B dense | 43 GB | Ollama | **5.6** | — | B |
+| 56 | nemotron | MoE | 43 GB | Ollama | **5.3** | — | B |
+| 57 | Mistral-Medium-3.5-128B | 128B dense | W4A16 (plezan, compressed-tensors, group 128), 74.6 GB | vLLM 0.30.0+strix (kyuz0/vllm-therock-gfx1151, transformers 5.16.1), ROCm, RDNAHybridW4A16 kernel, EAGLE head (mistralai/Mistral-Medium-3.5-128B-EAGLE, dequantized FP8 -> BF16) draft length 3, mean of four prompts | **3.6 (2.4–4.3)** | — | D |
+| 58 | DeepSeek-V4 REAP (pruned) | MoE | 79 GB | colibri, fully resident | **2.19** | — | E |
+| 59 | GLM-5.2 | 744B MoE | int4, 400 GB | colibri on the **iGPU + NVMe**, tuned: 4500 experts in the Vulkan tier, O_DIRECT | **1.29** | — | E |
 
 Generation speed is memory-bound on this machine: what counts is how many bytes are read
 per token, not the parameter count in the name. Every model above 40 tok/s is either small
@@ -108,7 +110,7 @@ were not measured here and are therefore not in the list.
 Models with more than one measurement, fastest first. Click a name to open its table.
 
 <details>
-<summary><b>Qwen3.6-35B-A3B</b> — 74 measurements, 10.2 to 139.6 tok/s</summary>
+<summary><b>Qwen3.6-35B-A3B</b> — 76 measurements, 10.2 to 139.6 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
 |---|---|---|---:|---:|---|---|---|
@@ -158,6 +160,8 @@ Models with more than one measurement, fastest first. Click a name to open its t
 | llama.cpp (strix fork 10565) | Vulkan, MTP draft length 1 | UD-IQ4_XS, 17 GB | 77.8 | — | D | 2026-09-18 | — |
 | colibri fork (branch decode-gpu) | own GPU decode, with MTP | int4, 22 GB | 77.3 | — | E | 2026-09-28 | — |
 | llama.cpp (lab build hybrid) | Vulkan, no MTP / MTP draft length 3 | UD-IQ4_XS, dense trunk Q5_K (imatrix), 17.6 GB | MTP 97.6 | — | D | 2026-10-06 | perplexity 5.709 vs 5.691 (+0.3 %) |
+| llama.cpp (lab build hybrid-port5) | family service llama-qwen36-familie: Vulkan, 524k context = 2 x 262k slots, vision projector, MTP draft length 2 | UD-IQ4_XS, dense trunk IQ4_XS (imatrix), 17.3 GB | output after prompt of 4k: 71; 30k: 58; 122k: 35; 259k: 22 | prompt read at depth 4k: 1204; 30k: 1061; 122k: 585; 259k: 338 | D | 2026-12-21 | Depth sweep 2026-12-21 (bench/tiefe-2026-12-21): service start script, all other services off, one warm-up prompt, then per depth a fresh prompt (llama.cpp source, unique prefix, no cache) + German summary question, 300 output tokens, temperature 0; prompt tok/s = prompt tokens / time to first token (client wall time); output = prose incl. thinking, so lower than code-rewrite probes with drafts |
+| llama.cpp (lab build hybrid-port5) | service llama-qwen36: Vulkan, 262k context, -np 1, MTP draft length 2, 48k draft vocabulary | UD-IQ4_XS, dense trunk IQ4_XS (imatrix), 17.3 GB | output after prompt of 4k: 68; 30k: 57; 122k: 33; 259k: 19 | prompt read at depth 4k: 1201; 30k: 1066; 122k: 584; 259k: 335 | D | 2026-12-21 | Depth sweep 2026-12-21 (bench/tiefe-2026-12-21): service start script, all other services off, one warm-up prompt, then per depth a fresh prompt (llama.cpp source, unique prefix, no cache) + German summary question, 300 output tokens, temperature 0; prompt tok/s = prompt tokens / time to first token (client wall time); output = prose incl. thinking, so lower than code-rewrite probes with drafts |
 | colibri fork (branch decode-gpu) | own GPU decode, no MTP | int4, 22 GB | 66.9 | — | E | 2026-09-28 | — |
 | llama.cpp master c85b92c69 | Vulkan, llama-bench tg128 / pp512 | UD-IQ4_XS, 17 GB | 63.15 | 1402 | C | 2026-09-29 | new IQ4_XS kernels, no lab patches; with PR #29182 (MoE tile selection) pp512 drops to 1337 |
 | llama.cpp (upstream 254b17730) | Vulkan, llama-bench -fa 1, service ub, pp2048 / tg128 | UD-IQ4_XS, 17 GB | 63.1 | 1324.1 | C | 2026-10-02 | service build vs upstream comparison; perplexity 6.3064 (wikitext-2, 4 chunks) |
@@ -190,18 +194,19 @@ Models with more than one measurement, fastest first. Click a name to open its t
 </details>
 
 <details>
-<summary><b>Muse-Glimmer-1.5-30B</b> — 3 measurements, 13.8 to 101.4 tok/s</summary>
+<summary><b>Muse-Glimmer-1.5-30B</b> — 4 measurements, 13.8 to 101.4 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
 |---|---|---|---:|---:|---|---|---|
 | Gufo main 107c2c2 + franzmoca/muse-glimmer-gufo-extension 0.1.0 | HIP, OpenAI server, Meta's INT4 DFlash2 draft, reasoning_effort low, temperature 0; new-code prompt; context 1M | Meta INT4 safetensors (QAD, group 256), 16 GB | new code 101, text replace 135, file rewrite 147; temperature 1.0 (coding duel): 41-83 | — | D | 2026-12-20 | twice llama.cpp; 32 GB with 1M context; first token 2.5 s for a 1.6k prompt (llama.cpp 4.8 s); coding duel 55 + 53 + 46 of 55 in about 3 min per run (the 46: one answer opened its code block without a newline, 55 once repaired); the extension takes the safetensors, not Meta's GGUF |
 | llama.cpp (master 07fd344e) | Vulkan, llama-server, Meta's INT4 DFlash2 draft, draft length 15, reasoning_effort low, temperature 0; new-code prompt | Meta INT4 QAD GGUF (Q4_K, group 256), 15.7 GB | new code 46.9, text replace 58.5, file rewrite 74.3; draft length 4 / 8 slower; ngram-simple + DFlash2: file rewrite 127, new code 35; temperature 1.0 (coding duel): 21-37 | — | D | 2026-12-20 | 36 GB with 1M context (only 13 of 52 layers keep the full context); coding duel (6 tasks, 55 hidden tests, reasoning_effort low, T 1.0 / top_p 0.95 / top_k 64) 55 + 55 + 49 of 55, about 6 min per run |
+| Gufo main 107c2c2 + franzmoca/muse-glimmer-gufo-extension 0.1.0 | service llama-glimmer: HIP, 1M context, Meta INT4 DFlash2 draft, reasoning_effort low | Meta INT4 safetensors (QAD, group 256), 16 GB | output after prompt of 4k: 27; 29k: 24; 123k: 20; 258k: 18; 518k: 15; 1.04M: 11 | prompt read at depth 4k: 599; 29k: 566; 123k: 443; 258k: 330; 518k: 222; 1.04M: 134 | D | 2026-12-21 | Depth sweep 2026-12-21 (bench/tiefe-2026-12-21): service start script, all other services off, one warm-up prompt, then per depth a fresh prompt (llama.cpp source, unique prefix, no cache) + German summary question, 300 output tokens, temperature 0; prompt tok/s = prompt tokens / time to first token (client wall time); output = prose incl. thinking, so lower than code-rewrite probes with drafts |
 | llama.cpp (master 07fd344e) | Vulkan, llama-bench -fa 1 -ub 2048, no draft | Meta INT4 QAD GGUF (Q4_K, group 256), 15.7 GB | 13.8 | pp2048 (421 at pp512) | C | 2026-12-20 | about 216 GB/s read per token: dense 30B sits at the memory-bandwidth limit |
 
 </details>
 
 <details>
-<summary><b>Qwen4-35B-A3B</b> — 6 measurements, 48.5 to 100.5 tok/s</summary>
+<summary><b>Qwen4-35B-A3B</b> — 7 measurements, 48.5 to 100.5 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
 |---|---|---|---:|---:|---|---|---|
@@ -210,12 +215,13 @@ Models with more than one measurement, fastest first. Click a name to open its t
 | llama.cpp (lab build halo-box + lab commits) | Vulkan, service llama-qwen4, 262k, ngram-simple 16/64 (prompt only) + MTP head Q8_0 --spec-draft-n-max 2, temperature 0, no thinking, 1000-token new-code answer | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | file rewrite 351, text replace 196 | pp2048 from llama-bench | D | 2026-12-04 | coding duel 48 + 49 + 55 of 55 with max_tokens 48k (24k cuts the longest task); 83 tok/s at temperature 1.0; KLD of the Q5_K trunk 0.045; lab E083 |
 | llama.cpp (lab build halo-box + lab commits) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q4_K_XL experts, dense trunk + head Q5_K (own requant), 35.5 GB | 60.5 | pp2048 | C | 2026-12-04 | original UD-Q4_K_XL (Q8_0 trunk) 51.2 / 2620; dense trunk IQ4_XS 66.0 but KLD 0.099 |
 | llama.cpp (lab build halo-box + lab commits) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q6_K_XL experts, dense trunk + head Q5_K, 51.3 GB | server: file 287, text 179, new code 82 | pp2048 | C | 2026-12-04 | coding duel 50 + 47 + 42 of 55: six-bit experts not better than Q4 |
+| llama.cpp (lab build qwen4-hctap) | service llama-qwen4: Vulkan, 1M context, ngram + DFlash2 drafter n 2 | UD-Q4_K_XL experts, dense trunk + head Q5_K, 33.9 GB | output after prompt of 4k: 55; 30k: 61; 122k: 53; 260k: 52; 515k: 50; 1.03M: 42 | prompt read at depth 4k: 1637; 30k: 1853; 122k: 1663; 260k: 1461; 515k: 1206; 1.03M: 889 | D | 2026-12-21 | Depth sweep 2026-12-21 (bench/tiefe-2026-12-21): service start script, all other services off, one warm-up prompt, then per depth a fresh prompt (llama.cpp source, unique prefix, no cache) + German summary question, 300 output tokens, temperature 0; prompt tok/s = prompt tokens / time to first token (client wall time); output = prose incl. thinking, so lower than code-rewrite probes with drafts |
 | llama.cpp (master 1579b0254) | Vulkan, llama-bench -fa 1 -ub 2048 | UD-Q4_K_XL (unsloth), 36 GB | 48.5 | pp2048 | C | 2026-12-04 | server ngram-simple + MTP 3: 242 / 151 / 66 (file / text / new code) |
 
 </details>
 
 <details>
-<summary><b>Qwen3-30B-A3B-Instruct-2507</b> — 12 measurements, 72.71 to 95.82 tok/s</summary>
+<summary><b>Qwen3-30B-A3B-Instruct-2507</b> — 13 measurements, 72.71 to 95.82 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
 |---|---|---|---:|---:|---|---|---|
@@ -230,17 +236,19 @@ Models with more than one measurement, fastest first. Click a name to open its t
 | llama.cpp mainline | Vulkan, -fa 1 -mmp 0 -b 2048 -ub 512 -t 16 --poll 50 | IQ4_XS, 16.4 GB | 85.53 | 1378.19 | C | 2026-08 | — |
 | llama.cpp (fork v0.6.4) | Vulkan | IQ4_XS, 16.4 GB | 84.94 | 1542.13 | C | 2026-08 | — |
 | llama.cpp mainline | Vulkan, no extra flags | IQ4_XS, 16.4 GB | 84.33 | 1339.84 | C | 2026-08 | — |
+| llama.cpp (frozen build gptoss) | service llama-qwen: Vulkan, 32k context, no draft | IQ4_XS, 16.4 GB | output after prompt of 4k: 77; 29k: 41 | prompt read at depth 4k: 1463; 29k: 760 | D | 2026-12-21 | Depth sweep 2026-12-21 (bench/tiefe-2026-12-21): service start script, all other services off, one warm-up prompt, then per depth a fresh prompt (llama.cpp source, unique prefix, no cache) + German summary question, 300 output tokens, temperature 0; prompt tok/s = prompt tokens / time to first token (client wall time); output = prose incl. thinking, so lower than code-rewrite probes with drafts |
 | llama.cpp mainline | HIP (ROCm), guide flags | IQ4_XS, 16.4 GB | 72.71 | 1295.68 | C | 2026-08 | August HIP build computed wrong results on gfx1151 (found 2026-09-14); speed only |
 
 </details>
 
 <details>
-<summary><b>Inkling-2-Mini</b> — 8 measurements, 28.7 to 83.9 tok/s</summary>
+<summary><b>Inkling-2-Mini</b> — 9 measurements, 28.7 to 83.9 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
 |---|---|---|---:|---:|---|---|---|
 | Gufo 0.39.0 (image gufo-runtime) | HIP, gufo serve llm --sessions 1 --context 16384 --speculative dflash2 (gufo-org DFlash2 Q4_K_M, 0.3 GB), temperature 0, reasoning none, 1000-token new-code answer | UD-Q4_K_XL (unsloth, NVFP4 experts kept), 17.6 GB | file rewrite 214, text replace 133 (prompt lookup built in) | estimated from time to first token, 1.06 s on 2191 tokens | D | 2026-12-03 | answers identical to no draft; DSpark 72/110/184; with the ggml-org NVFP4 file Gufo runs (46-48 tok/s) but DFlash2 drafts nothing; lab E082 |
 | Gufo 0.39.0 (image gufo-runtime) | HIP, gufo serve llm --sessions 1 --context 16384 --speculative off, same prompts | UD-Q4_K_XL (unsloth, NVFP4 experts kept), 17.6 GB | 46.7 file rewrite, 48.1 text replace | estimated from time to first token, 1.06 s on 2191 tokens | D | 2026-12-03 | llama.cpp Vulkan with the same file: 31.4-32.5 |
+| Gufo 0.39.0 (container) | service llama-inkling: HIP, 262k context, DFlash2 Q4_K_M draft | UD-Q4_K_XL, 17 GB | output after prompt of 6k: 47; 31k: 39; 125k: 36; 250k: 32 | prompt read at depth 6k: 1215; 31k: 1144; 125k: 879; 250k: 663 | D | 2026-12-21 | Depth sweep 2026-12-21 (bench/tiefe-2026-12-21): service start script, all other services off, one warm-up prompt, then per depth a fresh prompt (llama.cpp source, unique prefix, no cache) + German summary question, 300 output tokens, temperature 0; prompt tok/s = prompt tokens / time to first token (client wall time); output = prose incl. thinking, so lower than code-rewrite probes with drafts |
 | llama.cpp (master 32da68d) | Vulkan, llama-server, --spec-type draft-dflash2 (incoai DFlash2 converted to BF16), --spec-draft-n-max 3, same prompts | NVFP4 (original format, ggml-org), 17.6 GB | 50.0 file rewrite, 48.7 text replace; draft length 7: 36.3 / 54.1 / 55.2 | estimated from time to first token, 3.80 s on 2190 tokens | D | 2026-12-03 | acceptance 70 % at draft 3, 38 % at 7; with ngram-simple no better than DSpark (133 / 63-67 / 36-38); lab E082 |
 | llama.cpp (master 32da68d) | Vulkan, llama-server -c 16384 -fa on, DSpark draft head (unsloth Q8_0, 0.5 GB) --spec-draft-n-max 2, temperature 0, reasoning medium, 1500-token code answer x 2 | NVFP4 (original format, ggml-org), 17.6 GB | 35.3 at temperature 1.0 (recommended sampling) | pp2048 from llama-bench | D | 2026-12-03 | draft acceptance 53-70 %; draft length 3 is slower; coding duel 104/110 tests |
 | llama.cpp (master 32da68d) | Vulkan, llama-bench -fa 1 -ub 2048 | NVFP4 (original format, ggml-org), 17.6 GB | 29.5 at depth 16384, 27.3 at depth 32768 | pp2048 671, pp512 at depth 16384 574 | C | 2026-12-03 | — |
@@ -313,13 +321,14 @@ Models with more than one measurement, fastest first. Click a name to open its t
 </details>
 
 <details>
-<summary><b>Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview)</b> — 4 measurements, 33 to 71.9 tok/s</summary>
+<summary><b>Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview)</b> — 5 measurements, 33 to 71.9 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
 |---|---|---|---:|---:|---|---|---|
 | Crucible v0.51.0 (container crucible-strix-halo) | OpenAI server, context 262144, --lookup 7, reasoning_effort low, temperature 1.0 / min_p 0.005, wall time; one code prompt x 3 seeds, 120 W power limit instead of 85 W | original safetensors (mistralai), 63.3 GB | 71.9 (69.6-73.3), 70.5 at 85 W; file rewrite 136.9 | 13k-token prompt; 60k: 1943 | D | 2026-12-20 | GPU clock about 2.8 instead of 2.3 GHz: prompt +10 %, new code only +2 %, so decoding is limited by memory bandwidth |
 | Crucible v0.51.0 (container crucible-strix-halo) | OpenAI server, context 262144, --lookup 7, reasoning_effort low, temperature 1.0 / min_p 0.005, wall time; six coding-duel prompts x 2000 tokens, MTP depth 3 (default); 85 W | original safetensors (mistralai), 63.3 GB | 70.8 (67-78 per prompt); depth 5: 72.5; temperature 0: 72.4; file rewrite 131.5 (86.2 without lookup) | 13k-token prompt; 60k: 1764 (v0.49.0: 1531) | D | 2026-12-20 | 51.5 GiB GTT at start, the same with 1M context (KV is allocated on demand); output text identical for every switch. Retrained MTP heads via --draft-overlay (abliter8-ai c4-s125, w4-s135): 1-2 % slower here |
 | Crucible v0.49.0 (container crucible-strix-halo) | OpenAI server, context 65536; 1000-token code answer, temperature 1.0 / min_p 0.005, 2 seeds, wall time | original safetensors (mistralai), 63.3 GB | 67.8 (65.3-70.2); temperature 0: 74.9 | 13k-token prompt, wall time | D | 2026-12-19 | 51.5 GiB GTT; code duel (6 tasks, 55 hidden tests) 54 + 54 + 54 of 55 at reasoning_effort high (18-24 min) and again at low (8-13 min); the one failure is always t1 test_performance |
+| Crucible v0.51.2 (container) | service llama-mistral5: 262k context, --lookup 7, reasoning_effort low | original safetensors (mistralai), 63.3 GB | output after prompt of 4k: 49; 30k: 44; 123k: 38; 257k: 35 | prompt read at depth 4k: 1186; 30k: 1201; 123k: 954; 257k: 772 | D | 2026-12-21 | Depth sweep 2026-12-21 (bench/tiefe-2026-12-21): service start script, all other services off, one warm-up prompt, then per depth a fresh prompt (llama.cpp source, unique prefix, no cache) + German summary question, 300 output tokens, temperature 0; prompt tok/s = prompt tokens / time to first token (client wall time); output = prose incl. thinking, so lower than code-rewrite probes with drafts |
 | llama.cpp (master 5ceda6dfc) | Vulkan, llama-bench, no MTP | MXFP4 GGUF | server with MTP draft length 1 / 2 / 3: 39.5-41 / 38.5-41.7 / 36.7-41 | pp2048 | C | 2026-12-19 | 52 GiB; half the speed of Crucible; code duel stopped after 4 of 6 tasks (36 of 37 tests) |
 
 </details>
@@ -550,12 +559,13 @@ Models with more than one measurement, fastest first. Click a name to open its t
 </details>
 
 <details>
-<summary><b>Gemma-4-31B-it</b> — 7 measurements, 3.47 to 23.2 tok/s</summary>
+<summary><b>Gemma-4-31B-it</b> — 8 measurements, 3.47 to 23.2 tok/s</summary>
 
 | Engine | Configuration | Quant, file size | Generation tok/s | Prompt tok/s | How | Date | Note |
 |---|---|---|---:|---:|---|---|---|
 | llama.cpp 4f31296a9 | Vulkan, llama-server, 3 German prompts x 384 tokens, MTP draft Q8_0 n=4 | Q4_K_M, 17.8 GB | no draft 10.7, n=3 22.8 | — | D | 2026-10-13 | 31B speed-up sweep 2026-10-13 (~/bench/mu-kandidaten/beschleunigen-31b.sh); hard test and blind grading of Q5_K_M/Q4_K_M on par with Q8_0 |
 | llama.cpp 4f31296a9 | Vulkan, llama-server, 3 German prompts x 384 tokens, MTP draft Q8_0 n=3 | Q5_K_M, 20.8 GB | no draft 9.3, n=4 18.9 | — | D | 2026-10-13 | 31B speed-up sweep 2026-10-13 (~/bench/mu-kandidaten/beschleunigen-31b.sh); hard test and blind grading of Q5_K_M/Q4_K_M on par with Q8_0 |
+| llama.cpp (frozen build gemma4, upstream 4f31296a9) | service llama-gemma31b: Vulkan, 64k context = 2 x 32k slots, MTP draft n 3 | Q5_K_M, 20.8 GB | output after prompt of 5k: 18 | prompt read at depth 5k: 143 | D | 2026-12-21 | Depth sweep 2026-12-21 (bench/tiefe-2026-12-21): service start script, all other services off, one warm-up prompt, then per depth a fresh prompt (llama.cpp source, unique prefix, no cache) + German summary question, 300 output tokens, temperature 0; prompt tok/s = prompt tokens / time to first token (client wall time); output = prose incl. thinking, so lower than code-rewrite probes with drafts; GPU CRASH at the next depth (~31k tokens): amdgpu ring comp_1.1.0 timeout, llama-server DeviceLost, queue reset ok, no BO_VA |
 | llama.cpp 4f31296a9 | Vulkan, llama-server, 3 German prompts x 384 tokens, MTP draft Q8_0 n=3 | Q6_K, 24 GB | no draft 7.8, n=4 16.5 | — | D | 2026-10-13 | 31B speed-up sweep 2026-10-13 (~/bench/mu-kandidaten/beschleunigen-31b.sh); hard test and blind grading of Q5_K_M/Q4_K_M on par with Q8_0 |
 | llama.cpp 4f31296a9 | Vulkan, llama-server, 3 German prompts x 384 tokens, MTP draft Q8_0 n=5 | Q8_0, 32.6 GB | n=3 14.9, n=4 15.0; BF16 draft n=3 14.4 | — | D | 2026-10-13 | 31B speed-up sweep 2026-10-13 (~/bench/mu-kandidaten/beschleunigen-31b.sh); hard test and blind grading of Q5_K_M/Q4_K_M on par with Q8_0 |
 | llama.cpp 4f31296a9 | Vulkan, llama-server, 3 German prompts x 384 tokens, MTP draft (BF16) n=3 | Q8_0, 32.6 GB | 13.5 / 15.8 / 13.8 | — | D | 2026-10-13 | DFlash 10.5, no draft 6.3; GTT peak 38.1 GiB; MU candidate test 2026-10-13 (~/bench/mu-kandidaten) |
@@ -863,6 +873,30 @@ reads Meta's INT4 safetensors, not the GGUF. Coding duel (six tasks, 55 hidden t
 code block with "```pythonimport" (55 once a newline is added). Gufo needs about 3 minutes per duel run, llama.cpp about 6.
 The model thinks briefly at low effort: 0.4-2.8k tokens per task, against up to 29k for Qwen4.
 
+**All ai395 services at depth (2026-12-21).** Every service started from its own start script, all others off, one
+warm-up prompt, then one fresh prompt per depth (llama.cpp source with a unique prefix, so no cache hit) followed by a German
+summary question; 300 output tokens at temperature 0. Cells: prompt read tok/s (tokens / time to first token, client wall
+clock) / output tok/s afterwards. Output here is prose with thinking, so drafts help less than in the code probes above.
+"–" = beyond the service's context per slot.
+
+| Service | 4k | 32k | 128k | 256k | 512k | 1M |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen4-35B-A3B, llama.cpp lab, 1M | 1637 / 55 | 1853 / 61 | 1663 / 53 | 1461 / 52 | 1206 / 50 | 889 / 42 |
+| Muse Glimmer 1.5 30B (dense), Gufo, 1M | 599 / 27 | 566 / 24 | 443 / 20 | 330 / 18 | 222 / 15 | 134 / 11 |
+| Mistral 5 Nano, Crucible, 262k | 1186 / 49 | 1201 / 44 | 954 / 38 | 772 / 35 | – | – |
+| Inkling 2 Mini, Gufo, 262k | 1215 / 47 | 1144 / 39 | 879 / 36 | 663 / 32 | – | – |
+| Qwen3.6-35B-A3B, llama.cpp lab, 262k | 1201 / 68 | 1066 / 57 | 584 / 33 | 335 / 19 | – | – |
+| Qwen3.6 family service, 2 x 262k | 1204 / 71 | 1061 / 58 | 585 / 35 | 338 / 22 | – | – |
+| Qwen3.8-27B Uncensored Q8_0 (dense), llama.cpp, 262k | 359 / 14 | 316 / 13 | 190 / 10 | **GPU crash** | – | – |
+| Gemma 4 31B Q5_K_M (dense), llama.cpp, 2 x 32k | 143 / 18 | **GPU crash** | – | – | – | – |
+| Qwen3-30B-A3B-2507, llama.cpp, 32k | 1463 / 77 | 760 / 41 | – | – | – | – |
+| Qwen3-1.7B, llama.cpp, 2 x 8k | 4960 / 83 | 4397 / 74 | – | – | – | – |
+
+Filling 1M took Qwen4 19 minutes and Glimmer 2 h 9 min. The two dense llama.cpp models crashed the GPU: Gemma 4 31B
+at 31k tokens and Qwen3.8-27B at about 250k (after 35 minutes of prompt reading), both times `amdgpu ring comp_1.1.0
+timeout` and `ErrorDeviceLost` in llama-server; the kernel reset the compute queue and the machine stayed usable.
+Sweep script and raw results: `bench/tiefe-2026-12-21` on ai395 (not in this repo).
+
 ## Speech models (Gufo 0.22.0)
 
 Not language models and not measured in tok/s, so **not in the list or in `models.csv`**.
@@ -1113,4 +1147,4 @@ files.
 | ai395-setup (private) | candidate run, colibri and Qwen3.8 measurements |
 | strix-halo-kernel-lab (private) | lab book, the gains of the lab builds, the first GLM-5.3-Flash load attempt |
 
-Last consolidated: 2026-12-20.
+Last consolidated: 2026-12-21.
