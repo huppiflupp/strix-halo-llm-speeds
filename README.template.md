@@ -291,6 +291,23 @@ at 31k tokens and Qwen3.8-27B at about 250k (after 35 minutes of prompt reading)
 timeout` and `ErrorDeviceLost` in llama-server; the kernel reset the compute queue and the machine stayed usable.
 Sweep script and raw results: `bench/tiefe-2026-12-21` on ai395 (not in this repo).
 
+**Same sweep on Gufo, the same evening (2026-12-21).** Three of the services were also run on Gufo with the identical
+script, to see whether a faster engine exists for them (Gufo 0.44.0 official image; Gemma via the franzmoca
+gemma4 extension, nix-built on Gufo main):
+
+| Model on Gufo | 4k | 32k | 128k | 256k | 512k | 1M |
+|---|---:|---:|---:|---:|---:|---:|
+| Qwen4-35B-A3B UD-Q4_K_XL + DFlash2, 1M | 3165 / 78 | 3123 / 85 | 3034 / 90 | 2914 / 81 | 2771 / 82 | 2486 / 73 |
+| Qwen3.8-27B Uncensored Q8_0 + DFlash2, 262k | 437 / 17 | 421 / 17 | 317 / 13 | 235 / 9 | – | – |
+| Gemma 4 31B QAT UD-Q4_K_XL + MTP, 128k | 450 / 30 | 396 / 24 | 274 / 15 | – | – | – |
+| Gemma 4 26B-A4B UD-Q6_K_XL + MTP, 262k | 2944 / 68 | 2397 / 64 | 1442 / 46 | 922 / 34 | – | – |
+
+No GPU crash on Gufo: Gemma 31B reached 124k (llama.cpp crashed at 31k) and the 27B dense model 259k (llama.cpp crashed
+at ~250k). Qwen4 on Gufo reads 1M tokens in 7 minutes instead of 19 and needs 41 GB instead of 56; in the code-rewrite
+probes (T 0, thinking off, both engines measured back to back) new code 167 vs 98 tok/s, text 326 vs 229, file rewrite
+391 vs 352. Gufo does not load the own Q5_K trunk requant (`output.weight` Q5_K unsupported), so it runs plain
+unsloth UD-Q4_K_XL.
+
 ## Speech models (Gufo 0.22.0)
 
 Not language models and not measured in tok/s, so **not in the list or in `models.csv`**.
